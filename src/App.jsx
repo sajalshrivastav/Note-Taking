@@ -3,6 +3,7 @@ import Sidebar from './components/Sidebar/Sidebar';
 import Dashboard from './components/Dashboard/Dashboard';
 import Editor from './components/Editor/Editor';
 import Modal from './components/UI/Modal';
+import { AlertCircleIcon, InformationCircleIcon } from 'hugeicons-react';
 import './styles/index.css';
 
 const App = () => {
@@ -46,8 +47,6 @@ const App = () => {
       n.id === currentNote.id ? { ...n, ...updatedNote } : n
     );
     setNotes(newNotes);
-
-    // Update currentNote state so Editor UI (like notebook selector) stays in sync
     if (currentNote.id === currentNote.id) {
       setCurrentNote(prev => ({ ...prev, ...updatedNote }));
     }
@@ -55,20 +54,69 @@ const App = () => {
 
   const handleDeleteNotebook = (nbId, e) => {
     e.stopPropagation();
+    const nb = notebooks.find(n => n.id === nbId);
+
     setModalConfig({
       isOpen: true,
       title: 'Delete Notebook',
-      message: 'Are you sure you want to delete this notebook? All notes inside will be moved to Overview.',
-      type: 'danger',
-      confirmLabel: 'Delete',
-      onConfirm: () => {
-        setNotebooks(notebooks.filter(nb => nb.id !== nbId));
-        setNotes(notes.map(n => n.notebookId === nbId ? { ...n, notebookId: null } : n));
-        if (selectedNotebookId === nbId) setSelectedNotebookId(null);
-        setModalConfig({ isOpen: false });
-      },
-      onCancel: () => setModalConfig({ isOpen: false })
+      icon: <AlertCircleIcon size={24} color="#ef4444" />,
+      onCancel: () => setModalConfig({ isOpen: false }),
+      children: <p className="modal-message">Are you sure you want to delete <b>{nb?.title}</b>? All notes inside will be moved to Overview.</p>,
+      footer: (
+        <>
+          <button className="modal-btn-secondary" onClick={() => setModalConfig({ isOpen: false })}>Cancel</button>
+          <button className="modal-btn-primary danger" onClick={() => {
+            setNotebooks(notebooks.filter(nb => nb.id !== nbId));
+            setNotes(notes.map(n => n.notebookId === nbId ? { ...n, notebookId: null } : n));
+            if (selectedNotebookId === nbId) setSelectedNotebookId(null);
+            setModalConfig({ isOpen: false });
+          }}>Delete</button>
+        </>
+      )
     });
+  };
+
+  const handleCreateNotebook = () => {
+    let notebookTitle = '';
+    setModalConfig({
+      isOpen: true,
+      title: 'New Notebook',
+      icon: <InformationCircleIcon size={24} color="var(--accent-color)" />,
+      onCancel: () => setModalConfig({ isOpen: false }),
+      children: (
+        <div className="modal-input-wrapper">
+          <p className="modal-message">Enter a name for your new workspace collection.</p>
+          <input
+            type="text"
+            className="modal-input"
+            autoFocus
+            placeholder="e.g., University, Travel..."
+            onChange={(e) => notebookTitle = e.target.value}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') confirmCreate();
+            }}
+          />
+        </div>
+      ),
+      footer: (
+        <>
+          <button className="modal-btn-secondary" onClick={() => setModalConfig({ isOpen: false })}>Cancel</button>
+          <button className="modal-btn-primary" onClick={() => confirmCreate()}>Create</button>
+        </>
+      )
+    });
+
+    const confirmCreate = () => {
+      if (notebookTitle.trim()) {
+        const newNotebook = {
+          id: `nb-${Date.now()}`,
+          title: notebookTitle,
+          color: '#' + Math.floor(Math.random() * 16777215).toString(16)
+        };
+        setNotebooks(prev => [...prev, newNotebook]);
+        setModalConfig({ isOpen: false });
+      }
+    };
   };
 
   const handleCreateNote = (notebookId = null) => {
@@ -83,18 +131,6 @@ const App = () => {
     setNotes([newNote, ...notes]);
     setCurrentNote(newNote);
     setActiveTab('editor');
-  };
-
-  const handleCreateNotebook = () => {
-    const title = prompt('Enter notebook name:');
-    if (title) {
-      const newNotebook = {
-        id: `nb-${Date.now()}`,
-        title,
-        color: '#' + Math.floor(Math.random() * 16777215).toString(16)
-      };
-      setNotebooks([...notebooks, newNotebook]);
-    }
   };
 
   const handleNoteClick = (note) => {
@@ -154,8 +190,14 @@ const App = () => {
       </main>
 
       <Modal
-        {...modalConfig}
-      />
+        isOpen={modalConfig.isOpen}
+        title={modalConfig.title}
+        icon={modalConfig.icon}
+        onCancel={modalConfig.onCancel}
+        footer={modalConfig.footer}
+      >
+        {modalConfig.children}
+      </Modal>
     </div>
   );
 };

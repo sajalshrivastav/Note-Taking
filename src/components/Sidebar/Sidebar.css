@@ -101,7 +101,7 @@
     flex: 1;
     display: flex;
     align-items: center;
-    /* justify-content: space-between; */
+    justify-content: space-between;
     padding: 10px 12px;
     color: var(--text-secondary);
     font-size: 0.75rem;
@@ -110,6 +110,7 @@
     background: none;
     border: none;
     transition: var(--transition-fast);
+    width: 100%;
 }
 
 .add-nb-btn {

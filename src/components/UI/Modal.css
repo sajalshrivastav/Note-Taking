@@ -5,7 +5,7 @@
     right: 0;
     bottom: 0;
     background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -14,13 +14,18 @@
 }
 
 .modal-content {
-    background: #1a1a1a;
-    border: 1px solid #333;
-    border-radius: 16px;
+    background: rgba(26, 26, 26, 0.8);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
     width: 100%;
-    max-width: 400px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    max-width: 450px;
+    box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 0.05);
     overflow: hidden;
+    animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal-header {
@@ -65,66 +70,95 @@
     padding: 0 24px 24px 24px;
 }
 
-.modal-body p {
+.modal-body p.modal-message {
     color: var(--text-secondary);
     font-size: 0.95rem;
     line-height: 1.5;
-    margin: 0;
+    margin-bottom: 16px;
+}
+
+.modal-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-input {
+    width: 100%;
+    background: rgba(40, 40, 40, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.modal-input:focus {
+    border-color: var(--accent-color);
+    background: rgba(40, 40, 40, 0.8);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
 }
 
 .modal-footer {
     padding: 16px 24px;
-    background: #1d1d1d;
-    border-top: 1px solid #2a2a2a;
+    background: rgba(20, 20, 20, 0.4);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
     display: flex;
     justify-content: flex-end;
     gap: 12px;
 }
 
 .modal-btn-secondary {
-    padding: 8px 16px;
+    padding: 10px 18px;
     background: transparent;
-    border: 1px solid #333;
-    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
     color: var(--text-main);
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s;
 }
 
 .modal-btn-secondary:hover {
-    background: #2a2a2a;
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
 }
 
 .modal-btn-primary {
-    padding: 8px 20px;
+    padding: 10px 22px;
     background: var(--accent-color);
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     color: white;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .modal-btn-primary:hover {
-    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
 }
 
 .modal-btn-primary.danger {
     background: #ef4444;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 .modal-btn-primary.danger:hover {
     background: #dc2626;
+    box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
 }
 
 @keyframes modalIn {
     from {
         opacity: 0;
-        transform: scale(0.95) translateY(10px);
+        transform: scale(0.96) translateY(20px);
     }
 
     to {
@@ -134,5 +168,5 @@
 }
 
 .animate-in {
-    animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }

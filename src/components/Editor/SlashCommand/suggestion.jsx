@@ -1,7 +1,7 @@
 import { ReactRenderer } from '@tiptap/react';
 import tippy from 'tippy.js';
 import React from 'react';
-import CommandList from './CommandList.jsx';
+import CommandList from './CommandList';
 import {
     Heading01Icon,
     Heading02Icon,
@@ -10,12 +10,13 @@ import {
     LeftToRightBlockQuoteIcon,
     CodeIcon,
     TextIcon,
-    Task01Icon
+    Task01Icon,
+    Image01Icon
 } from 'hugeicons-react';
 
 export default {
     items: ({ query }) => {
-        const items = [
+        return [
             {
                 title: 'Text',
                 description: 'Just start typing with plain text.',
@@ -65,18 +66,25 @@ export default {
                 },
             },
             {
-                title: 'Code Block',
-                description: 'Write some code.',
+                title: 'Code',
+                description: 'Add a code block.',
                 icon: <CodeIcon size={18} />,
                 command: ({ editor, range }) => {
                     editor.chain().focus().deleteRange(range).toggleCodeBlock().run();
                 },
             },
-        ];
-
-        return items
-            .filter(item => item.title.toLowerCase().startsWith(query.toLowerCase()))
-            .slice(0, 10);
+            {
+                title: 'Image',
+                description: 'Insert an image from a URL.',
+                icon: <Image01Icon size={18} />,
+                command: ({ editor, range }) => {
+                    const url = window.prompt('Enter image URL');
+                    if (url) {
+                        editor.chain().focus().deleteRange(range).setImage({ src: url }).run();
+                    }
+                },
+            },
+        ].filter(item => item.title.toLowerCase().startsWith(query.toLowerCase()));
     },
 
     render: () => {
@@ -102,6 +110,16 @@ export default {
                     interactive: true,
                     trigger: 'manual',
                     placement: 'bottom-start',
+                    popperOptions: {
+                        modifiers: [
+                            {
+                                name: 'flip',
+                                options: {
+                                    fallbackPlacements: ['top-start'],
+                                },
+                            },
+                        ],
+                    },
                 });
             },
 
