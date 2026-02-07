@@ -12,12 +12,14 @@ import {
     CodeIcon,
     Heading01Icon,
     Heading02Icon,
-    AiMagicIcon
+    AiMagicIcon,
+    Book02Icon
 } from 'hugeicons-react';
 import './Editor.css';
 
-const Editor = ({ note, onUpdate }) => {
+const Editor = ({ note, notebooks, onUpdate }) => {
     const [title, setTitle] = useState(note?.title || '');
+    const [isNBSelectorOpen, setIsNBSelectorOpen] = useState(false);
 
     const editor = useEditor({
         extensions: [
@@ -33,10 +35,52 @@ const Editor = ({ note, onUpdate }) => {
         },
     });
 
+    const activeNotebook = notebooks.find(nb => nb.id === note.notebookId);
+
     if (!editor) return null;
 
     return (
         <div className="editor-container">
+            <div className="editor-nav">
+                <div className="nb-selector-container">
+                    <button
+                        className="nb-selector-btn"
+                        onClick={() => setIsNBSelectorOpen(!isNBSelectorOpen)}
+                    >
+                        <Book02Icon size={14} color={activeNotebook?.color || 'var(--text-muted)'} />
+                        <span>{activeNotebook?.title || 'Unassigned'}</span>
+                    </button>
+
+                    {isNBSelectorOpen && (
+                        <div className="nb-dropdown">
+                            <button
+                                className="nb-option"
+                                onClick={() => {
+                                    onUpdate({ notebookId: null });
+                                    setIsNBSelectorOpen(false);
+                                }}
+                            >
+                                <Book02Icon size={14} color="var(--text-muted)" />
+                                <span>Unassigned</span>
+                            </button>
+                            {notebooks.map(nb => (
+                                <button
+                                    key={nb.id}
+                                    className="nb-option"
+                                    onClick={() => {
+                                        onUpdate({ notebookId: nb.id });
+                                        setIsNBSelectorOpen(false);
+                                    }}
+                                >
+                                    <Book02Icon size={14} color={nb.color} />
+                                    <span>{nb.title}</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+
             <div className="editor-content">
                 <input
                     type="text"

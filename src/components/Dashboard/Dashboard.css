@@ -1,99 +1,197 @@
 .dashboard-container {
     flex: 1;
-    padding: 32px 48px;
     height: 100vh;
     overflow-y: auto;
+    padding: 40px 60px;
+    background: var(--bg-app);
 }
 
 .dashboard-header {
-    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 40px;
 }
 
-.dashboard-header h1 {
-    font-size: 1.75rem;
-    font-weight: 600;
+.header-left h1 {
+    font-size: 2rem;
+    font-weight: 700;
     color: var(--text-main);
     margin-bottom: 4px;
+    letter-spacing: -0.02em;
 }
 
-.dashboard-header p {
+.header-left p {
+    color: var(--text-muted);
     font-size: 0.9rem;
-    color: var(--text-secondary);
 }
 
-.bento-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+.create-note-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--accent-color);
+    color: white;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: var(--transition-fast);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.create-note-btn:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+/* Table Styling */
+.dashboard-content {
+    width: 100%;
+}
+
+.notes-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.notes-table th {
+    padding: 12px 16px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.note-row {
+    transition: var(--transition-fast);
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.note-row:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.note-row td {
+    padding: 14px 16px;
+    vertical-align: middle;
+}
+
+.th-star {
+    width: 40px;
+}
+
+.th-date {
+    width: 150px;
+}
+
+.th-actions {
+    width: 50px;
+}
+
+.td-star {
+    text-align: center;
+}
+
+.row-star-btn {
+    background: none;
+    border: none;
+    color: #333;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.note-row:hover .row-star-btn {
+    color: #555;
+}
+
+.row-star-btn:hover {
+    color: #d4af37 !important;
+}
+
+.title-cell {
+    display: flex;
+    align-items: center;
     gap: 12px;
 }
 
-.note-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 16px;
-    cursor: pointer;
-    height: 180px;
-    display: flex;
-    flex-direction: column;
-    transition: var(--transition-fast);
-}
-
-.note-card:hover {
-    border-color: var(--border-active);
-    background: var(--bg-hover);
-}
-
-.note-card-large {
-    grid-column: span 2;
-    height: 180px;
-}
-
-.note-card h3 {
-    font-size: 1rem;
-    font-weight: 600;
-    margin-bottom: 8px;
+.note-title-text {
     color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 500;
 }
 
-.note-card p {
-    color: var(--text-secondary);
+.note-preview-text {
+    color: var(--text-muted);
     font-size: 0.85rem;
-    line-height: 1.5;
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    margin-left: 8px;
+    opacity: 0.6;
 }
 
-.note-card-footer {
-    margin-top: auto;
+.tags-container {
+    display: flex;
+    gap: 6px;
+}
+
+.table-tag {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-}
-
-.tag-badge {
-    padding: 2px 6px;
-    background: var(--bg-hover);
+    gap: 4px;
+    padding: 2px 8px;
+    background: #1e1e1e;
+    border: 1px solid #333;
     border-radius: 4px;
-    color: var(--text-muted);
+    font-size: 0.7rem;
+    color: var(--text-secondary);
 }
 
-.add-note-card {
-    border: 1px dashed var(--border-subtle);
+.date-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.row-action-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.note-row:hover .row-action-btn {
+    opacity: 1;
+}
+
+/* Empty State */
+.empty-state {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    background: transparent;
+    padding: 100px 0;
+    text-align: center;
 }
 
-.add-note-card:hover {
-    border-color: var(--accent-color);
-    background: rgba(59, 130, 246, 0.05);
+.empty-icon {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.empty-state h3 {
+    color: var(--text-main);
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    color: var(--text-muted);
 }

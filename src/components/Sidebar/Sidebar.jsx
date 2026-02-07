@@ -9,12 +9,25 @@ import {
   Delete02Icon,
   ArrowDown01Icon,
   ArrowUp01Icon,
-  Note01Icon
+  Note01Icon,
+  Add01Icon,
+  Book02Icon
 } from 'hugeicons-react';
 import './Sidebar.css';
 
-const Sidebar = ({ activeTab, onTabChange, notes, onNoteClick }) => {
+const Sidebar = ({
+  activeTab,
+  onTabChange,
+  notes,
+  notebooks,
+  selectedNotebookId,
+  onNoteClick,
+  onNotebookClick,
+  onCreateNotebook,
+  onDeleteNotebook
+}) => {
   const [isRecentOpen, setIsRecentOpen] = useState(true);
+  const [isNotebooksOpen, setIsNotebooksOpen] = useState(true);
 
   const mainNav = [
     { id: 'home', icon: Home01Icon, label: 'Dashboard' },
@@ -42,7 +55,7 @@ const Sidebar = ({ activeTab, onTabChange, notes, onNoteClick }) => {
         {mainNav.map((item) => (
           <button
             key={item.id}
-            className={`nav-item ${activeTab === item.id ? 'active' : ''}`}
+            className={`nav-item ${activeTab === item.id && !selectedNotebookId ? 'active' : ''}`}
             onClick={() => onTabChange(item.id)}
           >
             <item.icon size={18} />
@@ -51,6 +64,47 @@ const Sidebar = ({ activeTab, onTabChange, notes, onNoteClick }) => {
         ))}
       </div>
 
+      {/* Notebooks Accordion */}
+      <div className="sidebar-section">
+        <div className="sidebar-accordion">
+          <div className="accordion-header-row">
+            <button
+              className="accordion-trigger"
+              onClick={() => setIsNotebooksOpen(!isNotebooksOpen)}
+            >
+              <span>NOTEBOOKS</span>
+              {isNotebooksOpen ? <ArrowUp01Icon size={14} /> : <ArrowDown01Icon size={14} />}
+            </button>
+            <button className="add-nb-btn" onClick={onCreateNotebook}>
+              <Add01Icon size={14} />
+            </button>
+          </div>
+
+          {isNotebooksOpen && (
+            <div className="accordion-content">
+              {notebooks.map((nb) => (
+                <div key={nb.id} className="sidebar-item-wrapper">
+                  <button
+                    className={`sidebar-note-item ${selectedNotebookId === nb.id ? 'active' : ''}`}
+                    onClick={() => onNotebookClick(nb.id)}
+                  >
+                    <Book02Icon size={14} color={nb.color || 'var(--text-muted)'} />
+                    <span>{nb.title}</span>
+                  </button>
+                  <button
+                    className="item-delete-btn"
+                    onClick={(e) => onDeleteNotebook(nb.id, e)}
+                  >
+                    <Delete02Icon size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Recent Accordion */}
       <div className="sidebar-section">
         <div className="sidebar-accordion">
           <button
