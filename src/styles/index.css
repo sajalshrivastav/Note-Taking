@@ -1,0 +1,93 @@
+@import 'tippy.js/dist/tippy.css';
+
+:root {
+    /* Onyx Dark Palette - High Density */
+    --bg-app: #121212;
+    --bg-sidebar: #191919;
+    --bg-surface: #1e1e1e;
+    --bg-hover: #2a2a2a;
+
+    --border-subtle: #262626;
+    --border-active: #333333;
+
+    --text-main: #efefef;
+    --text-secondary: #9b9b9b;
+    --text-muted: #5a5a5a;
+
+    --accent-color: #3b82f6;
+    /* Subtle Blue */
+
+    /* Dimensions - Pro Scaling */
+    --sidebar-width: 240px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --font-size-base: 14px;
+    --transition-fast: 0.15s ease-out;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+}
+
+body {
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    font-size: var(--font-size-base);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+}
+
+/* Scrollbar - Clean & Minimal */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* Surface Utility */
+.surface {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+}
+
+.btn-ghost {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition-fast);
+}
+
+.btn-ghost:hover {
+    background: var(--bg-hover);
+    color: var(--text-main);
+}
+
+.app-layout {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* Remove blobs */
+.blob {
+    display: none !important;
+}

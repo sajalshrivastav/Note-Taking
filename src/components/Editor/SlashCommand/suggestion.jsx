@@ -1,0 +1,138 @@
+import { ReactRenderer } from '@tiptap/react';
+import tippy from 'tippy.js';
+import React from 'react';
+import CommandList from './CommandList.jsx';
+import {
+    Heading01Icon,
+    Heading02Icon,
+    LeftToRightListBulletIcon,
+    LeftToRightListNumberIcon,
+    LeftToRightBlockQuoteIcon,
+    CodeIcon,
+    TextIcon,
+    Task01Icon
+} from 'hugeicons-react';
+
+export default {
+    items: ({ query }) => {
+        const items = [
+            {
+                title: 'Text',
+                description: 'Just start typing with plain text.',
+                icon: <TextIcon size={18} />,
+                command: ({ editor, range }) => {
+                    editor.chain().focus().deleteRange(range).setParagraph().run();
+                },
+            },
+            {
+                title: 'Heading 1',
+                description: 'Big section heading.',
+                icon: <Heading01Icon size={18} />,
+                command: ({ editor, range }) => {
+                    editor.chain().focus().deleteRange(range).setNode('heading', { level: 1 }).run();
+                },
+            },
+            {
+                title: 'Heading 2',
+                description: 'Medium section heading.',
+                icon: <Heading02Icon size={18} />,
+                command: ({ editor, range }) => {
+                    editor.chain().focus().deleteRange(range).setNode('heading', { level: 2 }).run();
+                },
+            },
+            {
+                title: 'Bullet List',
+                description: 'Create a simple bulleted list.',
+                icon: <LeftToRightListBulletIcon size={18} />,
+                command: ({ editor, range }) => {
+                    editor.chain().focus().deleteRange(range).toggleBulletList().run();
+                },
+            },
+            {
+                title: 'Numbered List',
+                description: 'Create a list with numbering.',
+                icon: <LeftToRightListNumberIcon size={18} />,
+                command: ({ editor, range }) => {
+                    editor.chain().focus().deleteRange(range).toggleOrderedList().run();
+                },
+            },
+            {
+                title: 'Quote',
+                description: 'Capture a quotation.',
+                icon: <LeftToRightBlockQuoteIcon size={18} />,
+                command: ({ editor, range }) => {
+                    editor.chain().focus().deleteRange(range).toggleBlockquote().run();
+                },
+            },
+            {
+                title: 'Code Block',
+                description: 'Write some code.',
+                icon: <CodeIcon size={18} />,
+                command: ({ editor, range }) => {
+                    editor.chain().focus().deleteRange(range).toggleCodeBlock().run();
+                },
+            },
+        ];
+
+        return items
+            .filter(item => item.title.toLowerCase().startsWith(query.toLowerCase()))
+            .slice(0, 10);
+    },
+
+    render: () => {
+        let component;
+        let popup;
+
+        return {
+            onStart: props => {
+                component = new ReactRenderer(CommandList, {
+                    props,
+                    editor: props.editor,
+                });
+
+                if (!props.clientRect) {
+                    return;
+                }
+
+                popup = tippy('body', {
+                    getReferenceClientRect: props.clientRect,
+                    appendTo: () => document.body,
+                    content: component.element,
+                    showOnCreate: true,
+                    interactive: true,
+                    trigger: 'manual',
+                    placement: 'bottom-start',
+                });
+            },
+
+            onUpdate(props) {
+                component.updateProps(props);
+
+                if (!props.clientRect) {
+                    return;
+                }
+
+                popup[0].setProps({
+                    getReferenceClientRect: props.clientRect,
+                });
+            },
+
+            onKeyDown(props) {
+                if (props.event.key === 'Escape') {
+                    popup[0].hide();
+                    return true;
+                }
+                return component.ref?.onKeyDown(props);
+            },
+
+            onExit() {
+                if (popup && popup[0]) {
+                    popup[0].destroy();
+                }
+                if (component) {
+                    component.destroy();
+                }
+            },
+        };
+    },
+};
