@@ -1,0 +1,96 @@
+/* src/components/Canvas/Canvas.css */
+.canvas-board {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: auto;
+    background-color: #f9f9f9;
+    /* Optional grid background */
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.canvas-toolbar {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    gap: 8px;
+    z-index: 1000;
+}
+
+.canvas-block-wrapper {
+    position: absolute;
+    border: 1px solid transparent;
+    /* Highlight on hover/select */
+    transition: box-shadow 0.2s;
+    background: white;
+    /* Default background for blocks */
+    /* Add elevation/shadow for better dragging visual */
+}
+
+.canvas-block-wrapper.selected {
+    border: 1px solid #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
+    z-index: 1000 !important;
+    /* Bring to front on select via CSS, though store handles it too */
+}
+
+.block-content-container {
+    position: relative;
+    overflow: hidden;
+    /* Hide overflow content */
+    display: flex;
+    flex-direction: column;
+}
+
+.block-header.drag-handle {
+    height: 24px;
+    background: #f0f0f0;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 12px;
+    color: #666;
+    border-bottom: 1px solid #ddd;
+}
+
+.block-header.drag-handle:active {
+    cursor: grabbing;
+}
+
+.delete-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #999;
+    padding: 2px;
+}
+
+.delete-btn:hover {
+    color: #ff4d4f;
+}
+
+/* Drawing Canvas specific */
+canvas {
+    display: block;
+}
+
+/* Tiptap override for canvas block */
+.text-block-content .ProseMirror {
+    outline: none;
+    height: 100%;
+}
+
+.text-block-content p {
+    margin: 0;
+}

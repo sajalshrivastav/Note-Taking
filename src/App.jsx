@@ -289,6 +289,7 @@ const App = () => {
         {activeTab === 'whiteboard' && (
           <Whiteboard />
         )}
+
       </main>
 
       <Modal

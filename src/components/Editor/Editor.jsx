@@ -58,6 +58,7 @@ import {
 const lowlight = createLowlight(common);
 import './Editor.css';
 import FloatingYouTube from './FloatingYouTube';
+import DrawingOverlay from './DrawingOverlay';
 import { Youtube } from 'lucide-react';
 
 const SearchHighlighter = Extension.create({
@@ -113,6 +114,8 @@ const Editor = ({ note, notebooks, onUpdate }) => {
     const [coverTab, setCoverTab] = useState('link');
     const [tempCoverLink, setTempCoverLink] = useState('');
     const [youtubeUrl, setYoutubeUrl] = useState(null);
+    const [isDrawingMode, setIsDrawingMode] = useState(false);
+
     const fileInputRef = useRef(null);
     const paletteInputRef = useRef(null);
 
@@ -466,8 +469,15 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                             onUpdate({ title: e.target.value });
                         }}
                     />
-                    <div style={{ position: 'relative' }}>
+                    <div style={{ position: 'relative', minHeight: '80vh' }}>
                         <EditorContent editor={editor} />
+
+                        <DrawingOverlay
+                            isDrawingMode={isDrawingMode}
+                            initialStrokes={note?.drawing}
+                            onSave={(strokes) => onUpdate({ ...note, drawing: strokes })}
+                        />
+
                         {showOutline && <TableOfContents editor={editor} />}
                         {showTableMenu && <TableMenu editor={editor} />}
                     </div>
@@ -569,6 +579,17 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                             title="Highlight"
                         >
                             <HighlightIcon size={18} />
+                        </button>
+
+
+                        <div className="divider" />
+
+                        <button
+                            className={`toolbar-btn ${isDrawingMode ? 'is-active' : ''}`}
+                            onClick={() => setIsDrawingMode(!isDrawingMode)}
+                            title="Toggle Drawing Mode"
+                        >
+                            <PaintBrush01Icon size={18} />
                         </button>
 
                         <div className="divider" />
