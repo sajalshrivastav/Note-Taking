@@ -57,6 +57,8 @@ import {
 
 const lowlight = createLowlight(common);
 import './Editor.css';
+import FloatingYouTube from './FloatingYouTube';
+import { Youtube } from 'lucide-react';
 
 const SearchHighlighter = Extension.create({
     name: 'searchHighlighter',
@@ -110,6 +112,7 @@ const Editor = ({ note, notebooks, onUpdate }) => {
     const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
     const [coverTab, setCoverTab] = useState('link');
     const [tempCoverLink, setTempCoverLink] = useState('');
+    const [youtubeUrl, setYoutubeUrl] = useState(null);
     const fileInputRef = useRef(null);
     const paletteInputRef = useRef(null);
 
@@ -400,6 +403,20 @@ const Editor = ({ note, notebooks, onUpdate }) => {
 
                 <div className="nav-right">
                     <button
+                        className={`nav-action-btn ${youtubeUrl ? 'active' : ''}`}
+                        onClick={() => {
+                            if (youtubeUrl) {
+                                setYoutubeUrl(null);
+                            } else {
+                                const url = prompt('Enter YouTube URL:');
+                                if (url) setYoutubeUrl(url);
+                            }
+                        }}
+                        title="Open Floating YouTube"
+                    >
+                        <Youtube size={20} />
+                    </button>
+                    <button
                         className={`nav-action-btn ${showOutline ? 'active' : ''}`}
                         onClick={() => setShowOutline(!showOutline)}
                         title="Document Outline"
@@ -458,112 +475,114 @@ const Editor = ({ note, notebooks, onUpdate }) => {
             </div>
 
             {/* Floating Quick Access Toolbar */}
-            {editor && (
-                <div className="editor-toolbar">
-                    <select
-                        className="font-selector"
-                        onChange={(e) => {
-                            if (e.target.value === 'Inter') {
-                                editor.chain().focus().unsetFontFamily().run();
-                            } else {
-                                editor.chain().focus().setFontFamily(e.target.value).run();
-                            }
-                        }}
-                        value={editor.getAttributes('textStyle').fontFamily || 'Inter'}
-                    >
-                        <option value="Inter">Default</option>
-                        <option value="Caveat">Handwriting</option>
-                        <option value="Shadows Into Light">Journal</option>
-                        <option value="Permanent Marker">Marker</option>
-                        <option value="Dancing Script">Cursive</option>
-                        <option value="Courier Prime">Typewriter</option>
-                        <option value="Fira Code">Monospace</option>
-                    </select>
-                    <div className="divider" />
-                    <button
-                        className={`toolbar-btn ${editor.isActive('bold') ? 'is-active' : ''}`}
-                        onClick={() => editor.chain().focus().toggleBold().run()}
-                        title="Bold"
-                    >
-                        <TextBoldIcon size={18} />
-                    </button>
-                    <button
-                        className={`toolbar-btn ${editor.isActive('italic') ? 'is-active' : ''}`}
-                        onClick={() => editor.chain().focus().toggleItalic().run()}
-                        title="Italic"
-                    >
-                        <TextItalicIcon size={18} />
-                    </button>
+            {
+                editor && (
+                    <div className="editor-toolbar">
+                        <select
+                            className="font-selector"
+                            onChange={(e) => {
+                                if (e.target.value === 'Inter') {
+                                    editor.chain().focus().unsetFontFamily().run();
+                                } else {
+                                    editor.chain().focus().setFontFamily(e.target.value).run();
+                                }
+                            }}
+                            value={editor.getAttributes('textStyle').fontFamily || 'Inter'}
+                        >
+                            <option value="Inter">Default</option>
+                            <option value="Caveat">Handwriting</option>
+                            <option value="Shadows Into Light">Journal</option>
+                            <option value="Permanent Marker">Marker</option>
+                            <option value="Dancing Script">Cursive</option>
+                            <option value="Courier Prime">Typewriter</option>
+                            <option value="Fira Code">Monospace</option>
+                        </select>
+                        <div className="divider" />
+                        <button
+                            className={`toolbar-btn ${editor.isActive('bold') ? 'is-active' : ''}`}
+                            onClick={() => editor.chain().focus().toggleBold().run()}
+                            title="Bold"
+                        >
+                            <TextBoldIcon size={18} />
+                        </button>
+                        <button
+                            className={`toolbar-btn ${editor.isActive('italic') ? 'is-active' : ''}`}
+                            onClick={() => editor.chain().focus().toggleItalic().run()}
+                            title="Italic"
+                        >
+                            <TextItalicIcon size={18} />
+                        </button>
 
-                    <div className="divider" />
+                        <div className="divider" />
 
-                    <button
-                        className={`toolbar-btn ${editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}`}
-                        onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-                        title="Heading 1"
-                    >
-                        <Heading01Icon size={18} />
-                    </button>
-                    <button
-                        className={`toolbar-btn ${editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}`}
-                        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-                        title="Heading 2"
-                    >
-                        <Heading02Icon size={18} />
-                    </button>
+                        <button
+                            className={`toolbar-btn ${editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}`}
+                            onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+                            title="Heading 1"
+                        >
+                            <Heading01Icon size={18} />
+                        </button>
+                        <button
+                            className={`toolbar-btn ${editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}`}
+                            onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+                            title="Heading 2"
+                        >
+                            <Heading02Icon size={18} />
+                        </button>
 
-                    <div className="divider" />
+                        <div className="divider" />
 
-                    <button
-                        className={`toolbar-btn ${editor.isActive('bulletList') ? 'is-active' : ''}`}
-                        onClick={() => editor.chain().focus().toggleBulletList().run()}
-                        title="Bullet List"
-                    >
-                        <LeftToRightListBulletIcon size={18} />
-                    </button>
-                    <button
-                        className={`toolbar-btn ${editor.isActive('taskList') ? 'is-active' : ''}`}
-                        onClick={() => editor.chain().focus().toggleTaskList().run()}
-                        title="Checklist"
-                    >
-                        <ChecklistIcon size={18} />
-                    </button>
+                        <button
+                            className={`toolbar-btn ${editor.isActive('bulletList') ? 'is-active' : ''}`}
+                            onClick={() => editor.chain().focus().toggleBulletList().run()}
+                            title="Bullet List"
+                        >
+                            <LeftToRightListBulletIcon size={18} />
+                        </button>
+                        <button
+                            className={`toolbar-btn ${editor.isActive('taskList') ? 'is-active' : ''}`}
+                            onClick={() => editor.chain().focus().toggleTaskList().run()}
+                            title="Checklist"
+                        >
+                            <ChecklistIcon size={18} />
+                        </button>
 
-                    <div className="divider" />
+                        <div className="divider" />
 
-                    <button
-                        className={`toolbar-btn ${editor.isActive('codeBlock') ? 'is-active' : ''}`}
-                        onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-                        title="Code Block"
-                    >
-                        <CodeIcon size={18} />
-                    </button>
-                    <button
-                        className="toolbar-btn"
-                        onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
-                        title="Insert Table"
-                    >
-                        <TableIcon size={18} />
-                    </button>
-                    <button
-                        className={`toolbar-btn ${editor.isActive('highlight') ? 'is-active' : ''}`}
-                        onClick={() => editor.chain().focus().toggleHighlight().run()}
-                        title="Highlight"
-                    >
-                        <HighlightIcon size={18} />
-                    </button>
+                        <button
+                            className={`toolbar-btn ${editor.isActive('codeBlock') ? 'is-active' : ''}`}
+                            onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+                            title="Code Block"
+                        >
+                            <CodeIcon size={18} />
+                        </button>
+                        <button
+                            className="toolbar-btn"
+                            onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+                            title="Insert Table"
+                        >
+                            <TableIcon size={18} />
+                        </button>
+                        <button
+                            className={`toolbar-btn ${editor.isActive('highlight') ? 'is-active' : ''}`}
+                            onClick={() => editor.chain().focus().toggleHighlight().run()}
+                            title="Highlight"
+                        >
+                            <HighlightIcon size={18} />
+                        </button>
 
-                    <div className="divider" />
+                        <div className="divider" />
 
-                    <button
-                        className="toolbar-btn ai-btn"
-                        onClick={() => setShowCommandPalette(true)}
-                        title="Quick Actions"
-                    >
-                        <AiMagicIcon size={18} />
-                    </button>
-                </div>
-            )}
+                        <button
+                            className="toolbar-btn ai-btn"
+                            onClick={() => setShowCommandPalette(true)}
+                            title="Quick Actions"
+                        >
+                            <AiMagicIcon size={18} />
+                        </button>
+                    </div>
+                )
+            }
 
             {/* Cover Modal */}
             <Modal
@@ -641,45 +660,58 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                 </div>
             </Modal>
 
+            {/* ... existing code ... */}
             {/* Command Palette Modal */}
-            {showCommandPalette && (
-                <div className="palette-overlay" onClick={() => setShowCommandPalette(false)}>
-                    <div className="palette-panel" onClick={e => e.stopPropagation()}>
-                        <div className="palette-search">
-                            <Search01Icon size={20} />
-                            <input
-                                ref={paletteInputRef}
-                                type="text"
-                                placeholder="Search actions..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                            />
-                            <kbd>ESC</kbd>
-                        </div>
-                        <div className="palette-items">
-                            {filteredCommands.length > 0 ? (
-                                filteredCommands.map((item, idx) => (
-                                    <button
-                                        key={idx}
-                                        className="palette-item"
-                                        onClick={() => {
-                                            item.action();
-                                            setShowCommandPalette(false);
-                                            setSearchQuery('');
-                                        }}
-                                    >
-                                        <div className="palette-icon">{item.icon}</div>
-                                        <span className="palette-title">{item.title}</span>
-                                    </button>
-                                ))
-                            ) : (
-                                <div className="palette-no-results">No actions found for "{searchQuery}"</div>
-                            )}
+            {
+                showCommandPalette && (
+                    <div className="palette-overlay" onClick={() => setShowCommandPalette(false)}>
+                        <div className="palette-panel" onClick={e => e.stopPropagation()}>
+                            <div className="palette-search">
+                                <Search01Icon size={20} />
+                                <input
+                                    ref={paletteInputRef}
+                                    type="text"
+                                    placeholder="Search actions..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                                <kbd>ESC</kbd>
+                            </div>
+                            <div className="palette-items">
+                                {filteredCommands.length > 0 ? (
+                                    filteredCommands.map((item, idx) => (
+                                        <button
+                                            key={idx}
+                                            className="palette-item"
+                                            onClick={() => {
+                                                item.action();
+                                                setShowCommandPalette(false);
+                                                setSearchQuery('');
+                                            }}
+                                        >
+                                            <div className="palette-icon">{item.icon}</div>
+                                            <span className="palette-title">{item.title}</span>
+                                        </button>
+                                    ))
+                                ) : (
+                                    <div className="palette-no-results">No actions found for "{searchQuery}"</div>
+                                )}
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )
+            }
+
+            {/* Floating YouTube Player */}
+            {
+                youtubeUrl && (
+                    <FloatingYouTube
+                        url={youtubeUrl}
+                        onClose={() => setYoutubeUrl(null)}
+                    />
+                )
+            }
+        </div >
     );
 };
 

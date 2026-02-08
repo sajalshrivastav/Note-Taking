@@ -1,0 +1,112 @@
+import React, { useState, useRef } from 'react';
+import Draggable from 'react-draggable';
+import { X, Maximize2, Minimize2, GripHorizontal } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const FloatingYouTube = ({ url, onClose }) => {
+    const [isExpanded, setIsExpanded] = useState(true);
+    const nodeRef = useRef(null);
+
+    // Convert regular YouTube link to embed link
+    const getEmbedUrl = (link) => {
+        try {
+            const urlObj = new URL(link);
+            let videoId = '';
+
+            if (urlObj.hostname === 'youtu.be') {
+                videoId = urlObj.pathname.slice(1);
+            } else {
+                videoId = urlObj.searchParams.get('v');
+            }
+
+            return `https://www.youtube.com/embed/${videoId}`;
+        } catch (e) {
+            return null;
+        }
+    };
+
+    const embedUrl = getEmbedUrl(url);
+
+    if (!embedUrl) return null;
+
+    return (
+        <Draggable handle=".yt-drag-handle" nodeRef={nodeRef}>
+            <div
+                ref={nodeRef}
+                style={{
+                    position: 'fixed',
+                    bottom: '80px',
+                    right: '40px',
+                    zIndex: 9999,
+                }}
+            >
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                    className="floating-yt-container"
+                    style={{
+                        width: isExpanded ? '400px' : '200px',
+                        background: '#1a1a1a',
+                        borderRadius: '12px',
+                        overflow: 'hidden',
+                        boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
+                        border: '1px solid rgba(255,255,255,0.1)',
+                    }}
+                >
+                    <div className="yt-drag-handle" style={{
+                        padding: '8px 12px',
+                        background: '#222',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        cursor: 'grab',
+                        borderBottom: '1px solid rgba(255,255,255,0.05)'
+                    }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <GripHorizontal size={14} color="#666" />
+                            <span style={{ fontSize: '11px', color: '#999', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>YouTube Player</span>
+                        </div>
+                        <div style={{ display: 'flex', gap: '4px' }}>
+                            <button
+                                onClick={() => setIsExpanded(!isExpanded)}
+                                style={{ background: 'transparent', border: 'none', color: '#999', cursor: 'pointer', padding: '4px' }}
+                            >
+                                {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                            </button>
+                            <button
+                                onClick={onClose}
+                                style={{ background: 'transparent', border: 'none', color: '#999', cursor: 'pointer', padding: '4px' }}
+                            >
+                                <X size={14} />
+                            </button>
+                        </div>
+                    </div>
+
+                    <AnimatePresence>
+                        {isExpanded && (
+                            <motion.div
+                                initial={{ height: 0 }}
+                                animate={{ height: '225px' }}
+                                exit={{ height: 0 }}
+                                style={{ width: '100%', overflow: 'hidden' }}
+                            >
+                                <iframe
+                                    width="100%"
+                                    height="100%"
+                                    src={embedUrl}
+                                    title="YouTube video player"
+                                    frameBorder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowFullScreen
+                                ></iframe>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </motion.div>
+            </div>
+        </Draggable>
+    );
+};
+
+export default FloatingYouTube;
