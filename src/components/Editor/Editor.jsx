@@ -174,6 +174,9 @@ const Editor = ({ note, notebooks, onUpdate }) => {
 
     useEffect(() => {
         setTitle(note?.title || '');
+        if (editor && note) {
+            editor.commands.setContent(note.content || '');
+        }
     }, [note?.id]);
 
     // Handle Command Palette Trigger (Global fallback for non-editor areas)
@@ -514,78 +517,80 @@ const Editor = ({ note, notebooks, onUpdate }) => {
             )}
 
             {/* Cover Modal */}
-            {showCoverModal && (
-                <Modal onClose={() => setShowCoverModal(false)} title="Update Cover">
-                    <div className="cover-modal-content">
-                        <div className="cover-modal-tabs">
-                            <button
-                                className={`cover-tab ${coverTab === 'link' ? 'active' : ''}`}
-                                onClick={() => setCoverTab('link')}
-                            >
-                                <Link01Icon size={16} /> Link
-                            </button>
-                            <button
-                                className={`cover-tab ${coverTab === 'upload' ? 'active' : ''}`}
-                                onClick={() => setCoverTab('upload')}
-                            >
-                                <Upload01Icon size={16} /> Upload
-                            </button>
-                        </div>
+            <Modal
+                isOpen={showCoverModal}
+                onCancel={() => setShowCoverModal(false)}
+                title="Update Cover"
+            >
+                <div className="cover-modal-content">
+                    <div className="cover-modal-tabs">
+                        <button
+                            className={`cover-tab ${coverTab === 'link' ? 'active' : ''}`}
+                            onClick={() => setCoverTab('link')}
+                        >
+                            <Link01Icon size={16} /> Link
+                        </button>
+                        <button
+                            className={`cover-tab ${coverTab === 'upload' ? 'active' : ''}`}
+                            onClick={() => setCoverTab('upload')}
+                        >
+                            <Upload01Icon size={16} /> Upload
+                        </button>
+                    </div>
 
-                        {coverTab === 'link' ? (
-                            <div className="cover-tab-content">
-                                <input
-                                    type="text"
-                                    placeholder="Paste image URL here..."
-                                    className="cover-link-input"
-                                    value={tempCoverLink}
-                                    onChange={(e) => setTempCoverLink(e.target.value)}
-                                />
-                                <button
-                                    className="cover-submit-btn"
-                                    onClick={() => {
-                                        onUpdate({ coverImage: tempCoverLink });
-                                        setShowCoverModal(false);
-                                        setTempCoverLink('');
-                                    }}
-                                >
-                                    Apply Cover
-                                </button>
-                            </div>
-                        ) : (
-                            <div className="cover-tab-content upload-tab">
-                                <div
-                                    className="cover-drop-area"
-                                    onClick={() => fileInputRef.current.click()}
-                                >
-                                    <Upload01Icon size={32} />
-                                    <p>Click to upload an image</p>
-                                    <span>Supports PNG, JPG, WEBP</span>
-                                </div>
-                                <input
-                                    type="file"
-                                    ref={fileInputRef}
-                                    style={{ display: 'none' }}
-                                    onChange={handleFileUpload}
-                                    accept="image/*"
-                                />
-                            </div>
-                        )}
-
-                        {note.coverImage && (
+                    {coverTab === 'link' ? (
+                        <div className="cover-tab-content">
+                            <input
+                                type="text"
+                                placeholder="Paste image URL here..."
+                                className="cover-link-input"
+                                value={tempCoverLink}
+                                onChange={(e) => setTempCoverLink(e.target.value)}
+                            />
                             <button
-                                className="remove-cover-btn"
+                                className="cover-submit-btn"
                                 onClick={() => {
-                                    onUpdate({ coverImage: null });
+                                    onUpdate({ coverImage: tempCoverLink });
                                     setShowCoverModal(false);
+                                    setTempCoverLink('');
                                 }}
                             >
-                                Remove Cover
+                                Apply Cover
                             </button>
-                        )}
-                    </div>
-                </Modal>
-            )}
+                        </div>
+                    ) : (
+                        <div className="cover-tab-content upload-tab">
+                            <div
+                                className="cover-drop-area"
+                                onClick={() => fileInputRef.current.click()}
+                            >
+                                <Upload01Icon size={32} />
+                                <p>Click to upload an image</p>
+                                <span>Supports PNG, JPG, WEBP</span>
+                            </div>
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                style={{ display: 'none' }}
+                                onChange={handleFileUpload}
+                                accept="image/*"
+                            />
+                        </div>
+                    )}
+
+                    {note.coverImage && (
+                        <button
+                            className="remove-cover-btn"
+                            onClick={() => {
+                                onUpdate({ coverImage: null });
+                                setShowCoverModal(false);
+                            }}
+                        >
+                            Remove Cover
+                        </button>
+                    )}
+                </div>
+            </Modal>
 
             {/* Command Palette Modal */}
             {showCommandPalette && (
