@@ -12,7 +12,8 @@ import {
   Note01Icon,
   Add01Icon,
   Book02Icon,
-  AiMagicIcon
+  AiMagicIcon,
+  PaintBrush01Icon
 } from 'hugeicons-react';
 import './Sidebar.css';
 
@@ -36,6 +37,7 @@ const Sidebar = ({
   ];
 
   const collections = [
+    { id: 'whiteboard', icon: PaintBrush01Icon, label: 'Whiteboard' },
     { id: 'folders', icon: Folder01Icon, label: 'Collections' },
     { id: 'tags', icon: Ticket01Icon, label: 'Tags' },
     { id: 'trash', icon: Delete02Icon, label: 'Trash' },

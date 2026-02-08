@@ -1,9 +1,15 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react';
 import React, { useState, useRef, useEffect } from 'react';
+import {
+    TextAlignLeftIcon,
+    TextAlignCenterIcon,
+    TextAlignRightIcon,
+    Delete02Icon
+} from 'hugeicons-react';
 
 const ImageNodeView = (props) => {
-    const { node, updateAttributes, selected } = props;
+    const { node, updateAttributes, selected, deleteNode } = props;
     const [resizing, setResizing] = useState(false);
     const [width, setWidth] = useState(node.attrs.width || '100%');
     const imgRef = useRef(null);
@@ -36,6 +42,12 @@ const ImageNodeView = (props) => {
 
     const handleAlignment = (align) => {
         updateAttributes({ align });
+    };
+
+    const handleDelete = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        deleteNode();
     };
 
     return (
@@ -79,9 +91,19 @@ const ImageNodeView = (props) => {
                             }}
                         />
                         <div className="image-controls">
-                            <button onClick={() => handleAlignment('left')} className={node.attrs.align === 'left' ? 'active' : ''}>L</button>
-                            <button onClick={() => handleAlignment('center')} className={node.attrs.align === 'center' ? 'active' : ''}>C</button>
-                            <button onClick={() => handleAlignment('right')} className={node.attrs.align === 'right' ? 'active' : ''}>R</button>
+                            <button onClick={() => handleAlignment('left')} className={node.attrs.align === 'left' ? 'active' : ''} title="Align Left">
+                                <TextAlignLeftIcon size={16} />
+                            </button>
+                            <button onClick={() => handleAlignment('center')} className={node.attrs.align === 'center' ? 'active' : ''} title="Align Center">
+                                <TextAlignCenterIcon size={16} />
+                            </button>
+                            <button onClick={() => handleAlignment('right')} className={node.attrs.align === 'right' ? 'active' : ''} title="Align Right">
+                                <TextAlignRightIcon size={16} />
+                            </button>
+                            <div className="control-divider" />
+                            <button onClick={handleDelete} className="delete-btn" title="Delete Image">
+                                <Delete02Icon size={16} />
+                            </button>
                         </div>
                     </>
                 )}

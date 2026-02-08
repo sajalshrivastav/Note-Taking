@@ -11,7 +11,8 @@ import {
     CodeIcon,
     TextIcon,
     Task01Icon,
-    Image01Icon
+    Image01Icon,
+    PaintBrush01Icon
 } from 'hugeicons-react';
 
 export default {

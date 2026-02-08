@@ -1,0 +1,49 @@
+.whiteboard-page {
+    flex: 1;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #050505;
+    overflow: hidden;
+}
+
+.whiteboard-header {
+    padding: 24px 32px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(10, 10, 10, 0.4);
+    backdrop-filter: blur(20px);
+}
+
+.whiteboard-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    color: white;
+}
+
+.whiteboard-header p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.whiteboard-canvas-container {
+    flex: 1;
+    position: relative;
+}
+
+/* Tldraw Overrides */
+.tl-container {
+    background: transparent !important;
+}
+
+.tl-ui {
+    --tl-background: #111 !important;
+    --tl-text: #eee !important;
+    --tl-accent: var(--accent-color) !important;
+}
+
+/* Ensure tldraw takes full height */
+.tl-canvas {
+    background: #050505 !important;
+}

@@ -6,6 +6,7 @@ import Focus from './components/Focus/Focus';
 import Tags from './components/Tags/Tags';
 import Trash from './components/Trash/Trash';
 import Settings from './components/Settings/Settings';
+import Whiteboard from './components/Whiteboard/Whiteboard';
 import Modal from './components/UI/Modal';
 import { AlertCircleIcon, InformationCircleIcon } from 'hugeicons-react';
 import './styles/index.css';
@@ -283,6 +284,10 @@ const App = () => {
             onImportData={handleImportData}
             onClearData={handleClearData}
           />
+        )}
+
+        {activeTab === 'whiteboard' && (
+          <Whiteboard />
         )}
       </main>
 

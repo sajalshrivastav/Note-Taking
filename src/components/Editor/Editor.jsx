@@ -14,6 +14,8 @@ import { TaskItem } from '@tiptap/extension-task-item';
 import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight';
 import { HorizontalRule } from '@tiptap/extension-horizontal-rule';
 import { Highlight } from '@tiptap/extension-highlight';
+import { FontFamily } from '@tiptap/extension-font-family';
+import { TextStyle } from '@tiptap/extension-text-style';
 import { common, createLowlight } from 'lowlight';
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
@@ -21,6 +23,7 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { ResizableImage } from './Extensions/ResizableImage';
 import GlobalDragHandle from 'tiptap-extension-global-drag-handle';
 import { LinkCard } from './Extensions/LinkCard';
+// SketchNode removed for Global Drawing Mode
 import {
     TextBoldIcon,
     TextItalicIcon,
@@ -47,7 +50,9 @@ import {
     MoreHorizontalIcon as RuleIcon,
     AiMagicIcon as HighlightIcon,
     InformationCircleIcon as CalloutIcon,
-    Calendar03Icon
+    Calendar03Icon,
+    Delete02Icon,
+    PaintBrush01Icon
 } from 'hugeicons-react';
 
 const lowlight = createLowlight(common);
@@ -111,6 +116,8 @@ const Editor = ({ note, notebooks, onUpdate }) => {
     const editor = useEditor({
         extensions: [
             StarterKit,
+            TextStyle,
+            FontFamily,
             GlobalDragHandle.configure({
                 dragHandleWidth: 20,
                 scrollTreshold: 100,
@@ -414,10 +421,16 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                     {note?.coverImage ? (
                         <div className="cover-image-wrapper">
                             <img src={note.coverImage} alt="Cover" className="cover-image" />
-                            <button className="add-cover-btn" onClick={() => setShowCoverModal(true)}>
-                                <Camera01Icon size={14} />
-                                Change Cover
-                            </button>
+                            <div className="cover-actions">
+                                <button className="add-cover-btn" onClick={() => setShowCoverModal(true)}>
+                                    <Camera01Icon size={14} />
+                                    Change Cover
+                                </button>
+                                <button className="remove-cover-btn-inline" onClick={() => onUpdate({ coverImage: null })}>
+                                    <Delete02Icon size={14} />
+                                    Remove
+                                </button>
+                            </div>
                         </div>
                     ) : (
                         <button className="add-cover-init-btn" onClick={() => setShowCoverModal(true)}>
@@ -447,6 +460,33 @@ const Editor = ({ note, notebooks, onUpdate }) => {
             {/* Floating Quick Access Toolbar */}
             {editor && (
                 <div className="editor-toolbar">
+                    <select
+                        className="font-selector"
+                        onChange={(e) => {
+                            if (e.target.value === 'Inter') {
+                                editor.chain().focus().unsetFontFamily().run();
+                            } else {
+                                editor.chain().focus().setFontFamily(e.target.value).run();
+                            }
+                        }}
+                        value={editor.getAttributes('textStyle').fontFamily || 'Inter'}
+                    >
+                        <option value="Inter">Default</option>
+                        <option value="Caveat">Handwriting</option>
+                        <option value="Shadows Into Light">Journal</option>
+                        <option value="Indie Flower">Casual</option>
+                        <option value="Architects Daughter">Architect</option>
+                        <option value="Permanent Marker">Marker</option>
+                        <option value="Rock Salt">Grungy</option>
+                        <option value="Gloria Hallelujah">Handboard</option>
+                        <option value="Patrick Hand">Felt Pen</option>
+                        <option value="Dancing Script">Cursive</option>
+                        <option value="Sacramento">Thin Script</option>
+                        <option value="Amatic SC">Tall & Skinny</option>
+                        <option value="Courier Prime">Typewriter</option>
+                        <option value="Fira Code">Monospace</option>
+                    </select>
+                    <div className="divider" />
                     <button
                         className={`toolbar-btn ${editor.isActive('bold') ? 'is-active' : ''}`}
                         onClick={() => editor.chain().focus().toggleBold().run()}
