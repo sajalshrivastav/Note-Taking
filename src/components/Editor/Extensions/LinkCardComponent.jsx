@@ -1,11 +1,29 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NodeViewWrapper } from '@tiptap/react';
-import { Link01Icon, Copy01Icon, Delete02Icon } from 'hugeicons-react';
+import { Link01Icon, Copy01Icon, Delete02Icon, Video01Icon } from 'hugeicons-react';
 import './LinkCard.css';
 
 const LinkCardComponent = (props) => {
     const { node, deleteNode } = props;
     const url = node.attrs.href;
+    const [isYouTube, setIsYouTube] = useState(false);
+    const [videoId, setVideoId] = useState('');
+
+    // Extract YouTube video ID
+    const getYouTubeId = (url) => {
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+        const match = url.match(regExp);
+        return (match && match[2].length === 11) ? match[2] : null;
+    };
+
+    // Check if URL is YouTube and extract ID
+    useEffect(() => {
+        const id = getYouTubeId(url);
+        if (id) {
+            setIsYouTube(true);
+            setVideoId(id);
+        }
+    }, [url]);
 
     // Simple helper to extract domain
     const getDomain = (href) => {
@@ -23,6 +41,42 @@ const LinkCardComponent = (props) => {
         navigator.clipboard.writeText(url);
     };
 
+    // Render YouTube embed
+    if (isYouTube && videoId) {
+        return (
+            <NodeViewWrapper className="link-card-wrapper">
+                <div className="link-card youtube-embed" contentEditable={false}>
+                    <div className="youtube-container">
+                        <iframe
+                            src={`https://www.youtube.com/embed/${videoId}`}
+                            title="YouTube video player"
+                            frameBorder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                        ></iframe>
+                    </div>
+                    <div className="link-card-footer">
+                        <div className="link-info-compact">
+                            <Video01Icon size={16} color="#ff0000" variant="solid" />
+                            <a href={url} target="_blank" rel="noopener noreferrer" className="link-url-compact">
+                                {url}
+                            </a>
+                        </div>
+                        <div className="link-actions">
+                            <button onClick={copyToClipboard} title="Copy Link">
+                                <Copy01Icon size={16} />
+                            </button>
+                            <button onClick={deleteNode} title="Remove">
+                                <Delete02Icon size={16} />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </NodeViewWrapper>
+        );
+    }
+
+    // Render regular link card
     return (
         <NodeViewWrapper className="link-card-wrapper">
             <div className="link-card" contentEditable={false}>
