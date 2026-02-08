@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Modal from '../UI/Modal';
 import TableOfContents from './TableOfContents';
+import TableMenu from './TableMenu';
 import { Table } from '@tiptap/extension-table';
 import { TableRow } from '@tiptap/extension-table-row';
 import { TableHeader } from '@tiptap/extension-table-header';
@@ -98,6 +99,7 @@ const Editor = ({ note, notebooks, onUpdate }) => {
     const [showCoverModal, setShowCoverModal] = useState(false);
     const [showCommandPalette, setShowCommandPalette] = useState(false);
     const [showOutline, setShowOutline] = useState(false);
+    const [showTableMenu, setShowTableMenu] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [docSearchQuery, setDocSearchQuery] = useState('');
     const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
@@ -188,6 +190,24 @@ const Editor = ({ note, notebooks, onUpdate }) => {
             editor.commands.setContent(note.content || '');
         }
     }, [note?.id]);
+
+    // Detect if cursor is in a table
+    useEffect(() => {
+        if (!editor) return;
+
+        const updateTableMenu = () => {
+            const isInTable = editor.isActive('table');
+            setShowTableMenu(isInTable);
+        };
+
+        editor.on('selectionUpdate', updateTableMenu);
+        editor.on('transaction', updateTableMenu);
+
+        return () => {
+            editor.off('selectionUpdate', updateTableMenu);
+            editor.off('transaction', updateTableMenu);
+        };
+    }, [editor]);
 
     // Handle Command Palette Trigger (Global fallback for non-editor areas)
     useEffect(() => {
@@ -386,7 +406,7 @@ const Editor = ({ note, notebooks, onUpdate }) => {
             </nav>
 
             {/* Floating Table of Contents */}
-            {showOutline && <TableOfContents editor={editor} />}
+            {/* The TableOfContents and TableMenu are now rendered inside editor-wrapper */}
 
             <div className="editor-scrollable">
                 <div className="editor-content-wrapper">
@@ -416,7 +436,11 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                             onUpdate({ title: e.target.value });
                         }}
                     />
-                    <EditorContent editor={editor} />
+                    <div style={{ position: 'relative' }}>
+                        <EditorContent editor={editor} />
+                        {showOutline && <TableOfContents editor={editor} />}
+                        {showTableMenu && <TableMenu editor={editor} />}
+                    </div>
                 </div>
             </div>
 
