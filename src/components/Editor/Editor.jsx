@@ -4,6 +4,19 @@ import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Image from '@tiptap/extension-image';
 import Modal from '../UI/Modal';
+import { Table } from '@tiptap/extension-table';
+import { TableRow } from '@tiptap/extension-table-row';
+import { TableHeader } from '@tiptap/extension-table-header';
+import { TableCell } from '@tiptap/extension-table-cell';
+import { TaskList } from '@tiptap/extension-task-list';
+import { TaskItem } from '@tiptap/extension-task-item';
+import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight';
+import { HorizontalRule } from '@tiptap/extension-horizontal-rule';
+import { Highlight } from '@tiptap/extension-highlight';
+import { common, createLowlight } from 'lowlight';
+import { Extension } from '@tiptap/core';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import {
     TextBoldIcon,
     TextItalicIcon,
@@ -23,11 +36,58 @@ import {
     ZapIcon,
     Note01Icon as TextIcon,
     Edit02Icon as HandIcon,
-    Task01Icon as MultiIcon,
+    Task01Icon as ChecklistIcon,
     Menu01Icon,
-    ArrowRight01Icon
+    ArrowRight01Icon,
+    LayoutGridIcon as TableIcon,
+    MoreHorizontalIcon as RuleIcon,
+    AiMagicIcon as HighlightIcon,
+    InformationCircleIcon as CalloutIcon,
+    Calendar03Icon
 } from 'hugeicons-react';
+
+const lowlight = createLowlight(common);
 import './Editor.css';
+
+const SearchHighlighter = Extension.create({
+    name: 'searchHighlighter',
+    addOptions() {
+        return {
+            searchQuery: '',
+        }
+    },
+    addProseMirrorPlugins() {
+        return [
+            new Plugin({
+                key: new PluginKey('searchHighlighter'),
+                props: {
+                    decorations: (state) => {
+                        const { searchQuery } = this.options
+                        if (!searchQuery || searchQuery.length < 2) return DecorationSet.empty
+
+                        const decorations = []
+                        state.doc.descendants((node, pos) => {
+                            if (node.isText) {
+                                const nodeText = node.text.toLowerCase()
+                                const query = searchQuery.toLowerCase()
+                                let index = nodeText.indexOf(query)
+                                while (index !== -1) {
+                                    decorations.push(
+                                        Decoration.inline(pos + index, pos + index + query.length, {
+                                            class: 'search-highlight',
+                                        })
+                                    )
+                                    index = nodeText.indexOf(query, index + 1)
+                                }
+                            }
+                        })
+                        return DecorationSet.create(state.doc, decorations)
+                    },
+                },
+            }),
+        ]
+    },
+})
 
 const Editor = ({ note, notebooks, onUpdate }) => {
     const [title, setTitle] = useState(note?.title || '');
@@ -36,6 +96,8 @@ const Editor = ({ note, notebooks, onUpdate }) => {
     const [showCommandPalette, setShowCommandPalette] = useState(false);
     const [showOutline, setShowOutline] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [docSearchQuery, setDocSearchQuery] = useState('');
+    const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
     const [coverTab, setCoverTab] = useState('link');
     const [tempCoverLink, setTempCoverLink] = useState('');
     const fileInputRef = useRef(null);
@@ -54,6 +116,24 @@ const Editor = ({ note, notebooks, onUpdate }) => {
             Image.configure({
                 HTMLAttributes: { class: 'editor-image' },
             }),
+            SearchHighlighter.configure({
+                searchQuery: docSearchQuery,
+            }),
+            Table.configure({
+                resizable: true,
+            }),
+            TableRow,
+            TableHeader,
+            TableCell,
+            TaskList,
+            TaskItem.configure({
+                nested: true,
+            }),
+            CodeBlockLowlight.configure({
+                lowlight,
+            }),
+            HorizontalRule,
+            Highlight,
         ],
         content: note?.content || '',
         onUpdate: ({ editor }) => {
@@ -103,9 +183,15 @@ const Editor = ({ note, notebooks, onUpdate }) => {
         { title: 'Heading 2', icon: <Heading02Icon size={18} />, action: () => editor.chain().focus().setNode('heading', { level: 2 }).run() },
         { title: 'Bullet List', icon: <LeftToRightListBulletIcon size={18} />, action: () => editor.chain().focus().toggleBulletList().run() },
         { title: 'Numbered List', icon: <LeftToRightListNumberIcon size={18} />, action: () => editor.chain().focus().toggleOrderedList().run() },
+        { title: 'Checklist', icon: <ChecklistIcon size={18} />, action: () => editor.chain().focus().toggleTaskList().run() },
         { title: 'Quote', icon: <LeftToRightBlockQuoteIcon size={18} />, action: () => editor.chain().focus().toggleBlockquote().run() },
-        { title: 'Handwritten Note', icon: <HandIcon size={18} />, action: () => editor.chain().focus().toggleBlockquote().run() }, // Placeholder action for now
+        { title: 'Callout', icon: <CalloutIcon size={18} />, action: () => editor.chain().focus().toggleBlockquote().run() },
         { title: 'Code Block', icon: <CodeIcon size={18} />, action: () => editor.chain().focus().toggleCodeBlock().run() },
+        { title: 'Insert Table', icon: <TableIcon size={18} />, action: () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+        { title: 'Divider', icon: <RuleIcon size={18} />, action: () => editor.chain().focus().setHorizontalRule().run() },
+        { title: 'Highlight', icon: <HighlightIcon size={18} />, action: () => editor.chain().focus().toggleHighlight().run() },
+        { title: 'Insert Date', icon: <Calendar03Icon size={18} />, action: () => editor.chain().focus().insertContent(new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })).run() },
+        { title: 'Handwritten Note', icon: <HandIcon size={18} />, action: () => editor.chain().focus().toggleBlockquote().run() },
         { title: 'Image', icon: <Image01Icon size={18} />, action: () => addImage() },
     ];
 
@@ -130,12 +216,6 @@ const Editor = ({ note, notebooks, onUpdate }) => {
         }
     };
 
-    const runCommand = (action) => {
-        action();
-        setShowCommandPalette(false);
-        setSearchQuery('');
-    };
-
     const getOutline = () => {
         if (!editor) return [];
         const headings = [];
@@ -152,169 +232,372 @@ const Editor = ({ note, notebooks, onUpdate }) => {
     };
 
     const scrollToHeading = (pos) => {
-        editor.commands.focus();
         editor.commands.setTextSelection(pos);
+        editor.view.focus();
         const element = editor.view.nodeDOM(pos);
         if (element) {
-            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
         setShowOutline(false);
     };
 
-    if (!editor) return null;
+    const findNextMatch = () => {
+        if (!docSearchQuery || docSearchQuery.length < 2) return;
+
+        const matches = [];
+        editor.state.doc.descendants((node, pos) => {
+            if (node.isText) {
+                const nodeText = node.text.toLowerCase();
+                const query = docSearchQuery.toLowerCase();
+                let index = nodeText.indexOf(query);
+                while (index !== -1) {
+                    matches.push(pos + index);
+                    index = nodeText.indexOf(query, index + 1);
+                }
+            }
+        });
+
+        if (matches.length > 0) {
+            const nextIdx = (currentMatchIndex + 1) % matches.length;
+            setCurrentMatchIndex(nextIdx);
+            const pos = matches[nextIdx];
+            editor.commands.setTextSelection(pos);
+            const element = editor.view.nodeDOM(pos);
+            if (element) {
+                element.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    };
 
     return (
         <div className="editor-container">
-            <div className="editor-nav">
-                <div className="nb-selector-container">
-                    <button className="nb-selector-btn" onClick={() => setIsNBSelectorOpen(!isNBSelectorOpen)}>
-                        <Book02Icon size={14} color={activeNotebook?.color || 'var(--text-muted)'} />
-                        <span>{activeNotebook?.title || 'Unassigned'}</span>
-                    </button>
-
-                    <div className="nav-divider" />
-
-                    <button className={`nav-icon-btn ${showOutline ? 'active' : ''}`} onClick={() => setShowOutline(!showOutline)}>
-                        <Menu01Icon size={16} />
-                        <span className="btn-label">Outline</span>
-                    </button>
-                    {isNBSelectorOpen && (
-                        <div className="nb-dropdown">
-                            <button
-                                className="nb-option"
-                                onClick={() => { onUpdate({ notebookId: null }); setIsNBSelectorOpen(false); }}
-                            >
-                                <Book02Icon size={14} color="var(--text-muted)" />
-                                <span>Unassigned</span>
-                            </button>
-                            {notebooks.map(nb => (
-                                <button
-                                    key={nb.id}
-                                    className="nb-option"
-                                    onClick={() => { onUpdate({ notebookId: nb.id }); setIsNBSelectorOpen(false); }}
-                                >
-                                    <Book02Icon size={14} color={nb.color} />
-                                    <span>{nb.title}</span>
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            <div className="editor-scroll-area">
-                {note.coverImage && (
-                    <div className="cover-image-wrapper">
-                        <img src={note.coverImage} alt="Cover" className="cover-image" />
-                        <button className="add-cover-btn" onClick={() => setShowCoverModal(true)}>Change Cover</button>
-                    </div>
-                )}
-                <div className="editor-content-wrapper">
-                    {!note.coverImage && (
+            {/* Navbar */}
+            <nav className="editor-navbar">
+                <div className="nav-left">
+                    <div className="notebook-selector-wrapper">
                         <button
-                            className="add-cover-init-btn"
-                            onClick={() => setShowCoverModal(true)}
+                            className="notebook-selector"
+                            onClick={() => setIsNBSelectorOpen(!isNBSelectorOpen)}
                         >
-                            <Image01Icon size={14} /> Add Cover
+                            <Book02Icon size={16} color={activeNotebook?.color || 'var(--text-muted)'} />
+                            <span>{activeNotebook?.title || 'Overview'}</span>
+                            <ArrowRight01Icon size={14} className={isNBSelectorOpen ? 'rotate-90' : ''} />
+                        </button>
+
+                        {isNBSelectorOpen && (
+                            <div className="nb-dropdown">
+                                <button className="nb-option" onClick={() => { onUpdate({ notebookId: null }); setIsNBSelectorOpen(false); }}>
+                                    <Book02Icon size={14} />
+                                    <span>Overview</span>
+                                </button>
+                                {notebooks.map(nb => (
+                                    <button
+                                        key={nb.id}
+                                        className="nb-option"
+                                        onClick={() => {
+                                            onUpdate({ notebookId: nb.id });
+                                            setIsNBSelectorOpen(false);
+                                        }}
+                                    >
+                                        <Book02Icon size={14} color={nb.color} />
+                                        <span>{nb.title}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                <div className="nav-center">
+                    <div className="nav-search-container">
+                        <Search01Icon size={16} className="nav-search-icon" />
+                        <input
+                            type="text"
+                            placeholder="Find in document..."
+                            value={docSearchQuery}
+                            onChange={(e) => {
+                                setDocSearchQuery(e.target.value);
+                                setCurrentMatchIndex(0);
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') findNextMatch();
+                            }}
+                        />
+                        {docSearchQuery && (
+                            <button className="nav-search-clear" onClick={() => setDocSearchQuery('')}>✕</button>
+                        )}
+                        <kbd className="nav-kbd">Enter ↵</kbd>
+                    </div>
+                </div>
+
+                <div className="nav-right">
+                    <button
+                        className={`nav-action-btn ${showOutline ? 'active' : ''}`}
+                        onClick={() => setShowOutline(!showOutline)}
+                        title="Document Outline"
+                    >
+                        <Menu01Icon size={20} />
+                    </button>
+                    <button className="nav-action-btn" onClick={() => setShowCommandPalette(true)} title="Command Palette">
+                        <ZapIcon size={20} />
+                    </button>
+                </div>
+            </nav>
+
+            {/* Document Outline Overlay */}
+            {showOutline && (
+                <div className="outline-overlay" onClick={() => setShowOutline(false)}>
+                    <div className="outline-panel" onClick={e => e.stopPropagation()}>
+                        <div className="outline-header">
+                            <h3>Document Outline</h3>
+                            <button onClick={() => setShowOutline(false)}>✕</button>
+                        </div>
+                        <div className="outline-content">
+                            {getOutline().length > 0 ? (
+                                getOutline().map((h, i) => (
+                                    <button
+                                        key={i}
+                                        className={`outline-item level-${h.level}`}
+                                        onClick={() => scrollToHeading(h.pos)}
+                                    >
+                                        {h.text}
+                                    </button>
+                                ))
+                            ) : (
+                                <p className="outline-empty">No headings found</p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <div className="editor-scrollable">
+                <div className="editor-content-wrapper">
+                    {/* Cover Image Section */}
+                    {note?.coverImage ? (
+                        <div className="cover-image-wrapper">
+                            <img src={note.coverImage} alt="Cover" className="cover-image" />
+                            <button className="add-cover-btn" onClick={() => setShowCoverModal(true)}>
+                                <Camera01Icon size={14} />
+                                Change Cover
+                            </button>
+                        </div>
+                    ) : (
+                        <button className="add-cover-init-btn" onClick={() => setShowCoverModal(true)}>
+                            <Image01Icon size={16} />
+                            Add Cover
                         </button>
                     )}
+
                     <input
                         type="text"
                         className="editor-title"
-                        placeholder="Untitled"
+                        placeholder="Untitled Note"
                         value={title}
                         onChange={(e) => {
                             setTitle(e.target.value);
-                            onUpdate({ title: e.target.value, content: editor.getHTML() });
+                            onUpdate({ title: e.target.value });
                         }}
                     />
                     <EditorContent editor={editor} />
                 </div>
             </div>
 
-            <div className="editor-toolbar">
-                <button onClick={() => editor.chain().focus().toggleBold().run()} className={`toolbar-btn ${editor.isActive('bold') ? 'is-active' : ''}`}><TextBoldIcon size={18} /></button>
-                <button onClick={() => editor.chain().focus().toggleItalic().run()} className={`toolbar-btn ${editor.isActive('italic') ? 'is-active' : ''}`}><TextItalicIcon size={18} /></button>
-                <div className="divider" />
-                <button onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} className={`toolbar-btn ${editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}`}><Heading01Icon size={18} /></button>
-                <button onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={`toolbar-btn ${editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}`}><Heading02Icon size={18} /></button>
-                <div className="divider" />
-                <button onClick={() => editor.chain().focus().toggleBulletList().run()} className={`toolbar-btn ${editor.isActive('bulletList') ? 'is-active' : ''}`}><LeftToRightListBulletIcon size={18} /></button>
-                <button onClick={() => editor.chain().focus().toggleOrderedList().run()} className={`toolbar-btn ${editor.isActive('orderedList') ? 'is-active' : ''}`}><LeftToRightListNumberIcon size={18} /></button>
-                <button onClick={addImage} className="toolbar-btn"><Camera01Icon size={18} /></button>
-                <div className="divider" />
-                <button className="toolbar-btn ai-btn" onClick={() => setShowCommandPalette(true)}><ZapIcon size={18} color="var(--accent-color)" /></button>
-            </div>
+            {/* Floating Quick Access Toolbar */}
+            {editor && (
+                <div className="editor-toolbar">
+                    <button
+                        className={`toolbar-btn ${editor.isActive('bold') ? 'is-active' : ''}`}
+                        onClick={() => editor.chain().focus().toggleBold().run()}
+                        title="Bold"
+                    >
+                        <TextBoldIcon size={18} />
+                    </button>
+                    <button
+                        className={`toolbar-btn ${editor.isActive('italic') ? 'is-active' : ''}`}
+                        onClick={() => editor.chain().focus().toggleItalic().run()}
+                        title="Italic"
+                    >
+                        <TextItalicIcon size={18} />
+                    </button>
 
-            {/* Command Palette Modal */}
-            <Modal
-                isOpen={showCommandPalette}
-                onCancel={() => { setShowCommandPalette(false); setSearchQuery(''); }}
-                maxWidth="500px"
-            >
-                <div className="palette-search-container">
-                    <Search01Icon size={18} color="var(--text-muted)" />
-                    <input
-                        ref={paletteInputRef}
-                        type="text"
-                        className="palette-search-input"
-                        placeholder="Search commands..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                    />
+                    <div className="divider" />
+
+                    <button
+                        className={`toolbar-btn ${editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}`}
+                        onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+                        title="Heading 1"
+                    >
+                        <Heading01Icon size={18} />
+                    </button>
+                    <button
+                        className={`toolbar-btn ${editor.isActive('heading', { level: 2 }) ? 'is-active' : ''}`}
+                        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+                        title="Heading 2"
+                    >
+                        <Heading02Icon size={18} />
+                    </button>
+
+                    <div className="divider" />
+
+                    <button
+                        className={`toolbar-btn ${editor.isActive('bulletList') ? 'is-active' : ''}`}
+                        onClick={() => editor.chain().focus().toggleBulletList().run()}
+                        title="Bullet List"
+                    >
+                        <LeftToRightListBulletIcon size={18} />
+                    </button>
+                    <button
+                        className={`toolbar-btn ${editor.isActive('taskList') ? 'is-active' : ''}`}
+                        onClick={() => editor.chain().focus().toggleTaskList().run()}
+                        title="Checklist"
+                    >
+                        <ChecklistIcon size={18} />
+                    </button>
+
+                    <div className="divider" />
+
+                    <button
+                        className={`toolbar-btn ${editor.isActive('codeBlock') ? 'is-active' : ''}`}
+                        onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+                        title="Code Block"
+                    >
+                        <CodeIcon size={18} />
+                    </button>
+                    <button
+                        className="toolbar-btn"
+                        onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+                        title="Insert Table"
+                    >
+                        <TableIcon size={18} />
+                    </button>
+                    <button
+                        className={`toolbar-btn ${editor.isActive('highlight') ? 'is-active' : ''}`}
+                        onClick={() => editor.chain().focus().toggleHighlight().run()}
+                        title="Highlight"
+                    >
+                        <HighlightIcon size={18} />
+                    </button>
+
+                    <div className="divider" />
+
+                    <button
+                        className="toolbar-btn ai-btn"
+                        onClick={() => setShowCommandPalette(true)}
+                        title="Quick Actions"
+                    >
+                        <AiMagicIcon size={18} />
+                    </button>
                 </div>
-                <div className="palette-items-list">
-                    <div className="palette-group-label">Quick Actions</div>
-                    {filteredCommands.length > 0 ? filteredCommands.map((cmd, idx) => (
-                        <button key={idx} className="palette-item" onClick={() => runCommand(cmd.action)}>
-                            <div className="palette-icon">{cmd.icon}</div>
-                            <span className="palette-title">{cmd.title}</span>
-                        </button>
-                    )) : (
-                        <div className="palette-no-results">No actions found for "{searchQuery}"</div>
-                    )}
-                </div>
-            </Modal>
+            )}
 
             {/* Cover Modal */}
-            <Modal isOpen={showCoverModal} title="Change Cover" onCancel={() => setShowCoverModal(false)}>
-                <div className="cover-modal-tabs">
-                    <button className={`cover-tab-btn ${coverTab === 'link' ? 'active' : ''}`} onClick={() => setCoverTab('link')}><Link01Icon size={16} /> Link</button>
-                    <button className={`cover-tab-btn ${coverTab === 'upload' ? 'active' : ''}`} onClick={() => setCoverTab('upload')}><Upload01Icon size={16} /> Upload</button>
-                </div>
-                <div className="cover-modal-content">
-                    {coverTab === 'link' ? (
-                        <input type="text" className="modal-input" placeholder="Paste link..." value={tempCoverLink} onChange={(e) => setTempCoverLink(e.target.value)} autoFocus />
-                    ) : (
-                        <div className="cover-upload-area" onClick={() => fileInputRef.current.click()}>
-                            <input type="file" hidden ref={fileInputRef} accept="image/*" onChange={handleFileUpload} />
-                            <Upload01Icon size={32} color="#444" />
-                            <p>Click to upload cover</p>
+            {showCoverModal && (
+                <Modal onClose={() => setShowCoverModal(false)} title="Update Cover">
+                    <div className="cover-modal-content">
+                        <div className="cover-modal-tabs">
+                            <button
+                                className={`cover-tab ${coverTab === 'link' ? 'active' : ''}`}
+                                onClick={() => setCoverTab('link')}
+                            >
+                                <Link01Icon size={16} /> Link
+                            </button>
+                            <button
+                                className={`cover-tab ${coverTab === 'upload' ? 'active' : ''}`}
+                                onClick={() => setCoverTab('upload')}
+                            >
+                                <Upload01Icon size={16} /> Upload
+                            </button>
                         </div>
-                    )}
-                </div>
-            </Modal>
 
-            {/* Hierarchical Outline Sidebar/Overlay */}
-            {showOutline && (
-                <div className="outline-overlay" onClick={() => setShowOutline(false)}>
-                    <div className="outline-panel" onClick={e => e.stopPropagation()}>
-                        <div className="outline-header">
-                            <h3>Document Outline</h3>
-                            <button className="close-outline" onClick={() => setShowOutline(false)}>✕</button>
-                        </div>
-                        <div className="outline-list">
-                            {getOutline().length > 0 ? getOutline().map((h, i) => (
+                        {coverTab === 'link' ? (
+                            <div className="cover-tab-content">
+                                <input
+                                    type="text"
+                                    placeholder="Paste image URL here..."
+                                    className="cover-link-input"
+                                    value={tempCoverLink}
+                                    onChange={(e) => setTempCoverLink(e.target.value)}
+                                />
                                 <button
-                                    key={i}
-                                    className={`outline-item level-${h.level}`}
-                                    onClick={() => scrollToHeading(h.pos)}
+                                    className="cover-submit-btn"
+                                    onClick={() => {
+                                        onUpdate({ coverImage: tempCoverLink });
+                                        setShowCoverModal(false);
+                                        setTempCoverLink('');
+                                    }}
                                 >
-                                    <ArrowRight01Icon size={12} className="outline-icon" />
-                                    <span>{h.text || 'Untitled Section'}</span>
+                                    Apply Cover
                                 </button>
-                            )) : (
-                                <div className="no-outline">No headings found. Add some H1 or H2 tags!</div>
+                            </div>
+                        ) : (
+                            <div className="cover-tab-content upload-tab">
+                                <div
+                                    className="cover-drop-area"
+                                    onClick={() => fileInputRef.current.click()}
+                                >
+                                    <Upload01Icon size={32} />
+                                    <p>Click to upload an image</p>
+                                    <span>Supports PNG, JPG, WEBP</span>
+                                </div>
+                                <input
+                                    type="file"
+                                    ref={fileInputRef}
+                                    style={{ display: 'none' }}
+                                    onChange={handleFileUpload}
+                                    accept="image/*"
+                                />
+                            </div>
+                        )}
+
+                        {note.coverImage && (
+                            <button
+                                className="remove-cover-btn"
+                                onClick={() => {
+                                    onUpdate({ coverImage: null });
+                                    setShowCoverModal(false);
+                                }}
+                            >
+                                Remove Cover
+                            </button>
+                        )}
+                    </div>
+                </Modal>
+            )}
+
+            {/* Command Palette Modal */}
+            {showCommandPalette && (
+                <div className="palette-overlay" onClick={() => setShowCommandPalette(false)}>
+                    <div className="palette-panel" onClick={e => e.stopPropagation()}>
+                        <div className="palette-search">
+                            <Search01Icon size={20} />
+                            <input
+                                ref={paletteInputRef}
+                                type="text"
+                                placeholder="Search actions..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
+                            <kbd>ESC</kbd>
+                        </div>
+                        <div className="palette-items">
+                            {filteredCommands.length > 0 ? (
+                                filteredCommands.map((item, idx) => (
+                                    <button
+                                        key={idx}
+                                        className="palette-item"
+                                        onClick={() => {
+                                            item.action();
+                                            setShowCommandPalette(false);
+                                            setSearchQuery('');
+                                        }}
+                                    >
+                                        <div className="palette-icon">{item.icon}</div>
+                                        <span className="palette-title">{item.title}</span>
+                                    </button>
+                                ))
+                            ) : (
+                                <div className="palette-no-results">No actions found for "{searchQuery}"</div>
                             )}
                         </div>
                     </div>

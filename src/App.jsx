@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar/Sidebar';
 import Dashboard from './components/Dashboard/Dashboard';
 import Editor from './components/Editor/Editor';
+import Focus from './components/Focus/Focus';
 import Modal from './components/UI/Modal';
 import { AlertCircleIcon, InformationCircleIcon } from 'hugeicons-react';
 import './styles/index.css';
@@ -34,6 +35,11 @@ const App = () => {
     ];
   });
 
+  const [tasks, setTasks] = useState(() => {
+    const saved = localStorage.getItem('onyx-tasks');
+    return saved ? JSON.parse(saved) : [];
+  });
+
   useEffect(() => {
     localStorage.setItem('onyx-notes', JSON.stringify(notes));
   }, [notes]);
@@ -41,6 +47,10 @@ const App = () => {
   useEffect(() => {
     localStorage.setItem('onyx-notebooks', JSON.stringify(notebooks));
   }, [notebooks]);
+
+  useEffect(() => {
+    localStorage.setItem('onyx-tasks', JSON.stringify(tasks));
+  }, [tasks]);
 
   const handleUpdateNote = (updatedNote) => {
     const newNotes = notes.map(n =>
@@ -163,7 +173,7 @@ const App = () => {
         onDeleteNotebook={handleDeleteNotebook}
         onTabChange={(tab) => {
           setActiveTab(tab);
-          if (tab === 'home') {
+          if (tab === 'home' || tab === 'focus') {
             setCurrentNote(null);
             setSelectedNotebookId(null);
           }
@@ -185,6 +195,16 @@ const App = () => {
             note={currentNote}
             notebooks={notebooks}
             onUpdate={handleUpdateNote}
+          />
+        )}
+
+        {activeTab === 'focus' && (
+          <Focus
+            notes={notes}
+            notebooks={notebooks}
+            tasks={tasks}
+            setTasks={setTasks}
+            onNoteClick={handleNoteClick}
           />
         )}
       </main>

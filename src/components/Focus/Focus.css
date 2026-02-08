@@ -1,0 +1,323 @@
+.focus-page {
+    flex: 1;
+    height: 100vh;
+    display: flex;
+    background: var(--bg-app);
+    overflow: hidden;
+    animation: fadeIn 0.4s ease-out;
+}
+
+/* Sidebar Planner */
+.focus-sidebar {
+    width: 360px;
+    background: rgba(18, 18, 18, 0.4);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    backdrop-filter: blur(10px);
+}
+
+.planner-header {
+    padding: 40px 24px 24px 24px;
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--accent-color);
+    margin-bottom: 8px;
+}
+
+.header-top h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.planner-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0 0 24px 0;
+}
+
+.planner-progress {
+    margin-top: 10px;
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.progress-track {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--accent-color);
+    box-shadow: 0 0 10px var(--accent-color);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.task-input-wrapper {
+    margin: 0 24px 20px 24px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    gap: 12px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+}
+
+.task-input-wrapper:focus-within {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.task-input-wrapper input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    outline: none;
+}
+
+.tasks-scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 24px 40px 24px;
+}
+
+.tasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 12px;
+    transition: all 0.2s;
+    group;
+}
+
+.task-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+.task-check {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--accent-color);
+    display: flex;
+    align-items: center;
+}
+
+.check-ring {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.task-item:hover .check-ring {
+    border-color: var(--accent-color);
+}
+
+.task-text {
+    flex: 1;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+}
+
+.task-item.completed .task-text {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+.task-delete {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.2s;
+    padding: 4px;
+}
+
+.task-item:hover .task-delete {
+    opacity: 1;
+}
+
+.task-delete:hover {
+    color: #ef4444;
+}
+
+.tasks-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+
+.tasks-empty p {
+    font-size: 0.85rem;
+    margin-top: 12px;
+}
+
+/* Content Area */
+.focus-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-app);
+}
+
+.search-header-glass.mini {
+    padding: 40px 40px 20px 40px;
+    background: transparent;
+    backdrop-filter: none;
+    border: none;
+}
+
+.search-box-premium.small {
+    height: 48px;
+    border-radius: 12px;
+    max-width: 600px;
+    margin: 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.search-box-premium.small input {
+    font-size: 1rem;
+}
+
+.focus-welcome {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 40px;
+}
+
+.welcome-hero h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 0%, rgba(255, 255, 255, 0.4) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.welcome-hero p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 40px;
+}
+
+.quick-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stat-card:hover {
+    background: rgba(255, 255, 255, 0.04);
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.stat-icon {
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-color);
+}
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-val {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.stat-lab {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+}
+
+/* Small adjustments for search results within Focus */
+.result-icon-box.small {
+    width: 36px;
+    height: 36px;
+}
+
+.result-title.small {
+    font-size: 1rem;
+}
+
+.result-body-snippet.small {
+    font-size: 0.9rem;
+}
+
+.result-notebook-tag.mini {
+    padding: 2px 8px;
+    font-size: 0.65rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1000px) {
+    .focus-sidebar {
+        width: 300px;
+    }
+
+    .quick-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

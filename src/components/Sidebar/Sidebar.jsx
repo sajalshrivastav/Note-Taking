@@ -11,7 +11,8 @@ import {
   ArrowUp01Icon,
   Note01Icon,
   Add01Icon,
-  Book02Icon
+  Book02Icon,
+  AiMagicIcon
 } from 'hugeicons-react';
 import './Sidebar.css';
 
@@ -31,7 +32,7 @@ const Sidebar = ({
 
   const mainNav = [
     { id: 'home', icon: Home01Icon, label: 'Dashboard' },
-    { id: 'search', icon: Search01Icon, label: 'Search' },
+    { id: 'focus', icon: AiMagicIcon, label: 'Focus' },
   ];
 
   const collections = [
