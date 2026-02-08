@@ -1,0 +1,86 @@
+.toc-container {
+    position: absolute;
+    right: 32px;
+    top: 80px;
+    width: 240px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 16px;
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    transition: opacity 0.2s, transform 0.2s;
+    opacity: 0;
+    transform: translateX(20px);
+    pointer-events: none;
+}
+
+.editor-container:hover .toc-container,
+.toc-container:hover,
+.toc-active .toc-container {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+/* Or maybe static position next to content? For now let's make it float */
+
+.toc-header {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.toc-item {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.toc-item:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.toc-item.level-1 {
+    font-weight: 600;
+}
+
+.toc-item.level-2 {
+    margin-left: 12px;
+}
+
+.toc-item.level-3 {
+    margin-left: 24px;
+    font-size: 0.85rem;
+}
+
+/* Scrollbar styling for TOC */
+.toc-container::-webkit-scrollbar {
+    width: 4px;
+}
+
+.toc-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+}

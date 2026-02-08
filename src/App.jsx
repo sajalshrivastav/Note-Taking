@@ -3,6 +3,8 @@ import Sidebar from './components/Sidebar/Sidebar';
 import Dashboard from './components/Dashboard/Dashboard';
 import Editor from './components/Editor/Editor';
 import Focus from './components/Focus/Focus';
+import Tags from './components/Tags/Tags';
+import Trash from './components/Trash/Trash';
 import Modal from './components/UI/Modal';
 import { AlertCircleIcon, InformationCircleIcon } from 'hugeicons-react';
 import './styles/index.css';
@@ -154,9 +156,25 @@ const App = () => {
     setCurrentNote(null);
   };
 
+  const handleDeleteNote = (noteId) => {
+    setNotes(notes.map(n => n.id === noteId ? { ...n, trashed: true } : n));
+    if (currentNote?.id === noteId) {
+      setCurrentNote(null);
+      setActiveTab('home');
+    }
+  };
+
+  const handleDeleteForever = (noteId) => {
+    setNotes(notes.filter(n => n.id !== noteId));
+  };
+
+  const handleRestoreNote = (noteId) => {
+    setNotes(notes.map(n => n.id === noteId ? { ...n, trashed: false } : n));
+  };
+
   const filteredNotes = selectedNotebookId
-    ? notes.filter(n => n.notebookId === selectedNotebookId)
-    : notes;
+    ? notes.filter(n => n.notebookId === selectedNotebookId && !n.trashed)
+    : notes.filter(n => !n.trashed);
 
   const currentNotebook = notebooks.find(nb => nb.id === selectedNotebookId);
 
@@ -200,11 +218,26 @@ const App = () => {
 
         {activeTab === 'focus' && (
           <Focus
-            notes={notes}
+            notes={notes.filter(n => !n.trashed)}
             notebooks={notebooks}
             tasks={tasks}
             setTasks={setTasks}
             onNoteClick={handleNoteClick}
+          />
+        )}
+
+        {activeTab === 'tags' && (
+          <Tags
+            notes={notes}
+            onNoteClick={handleNoteClick}
+          />
+        )}
+
+        {activeTab === 'trash' && (
+          <Trash
+            notes={notes}
+            onDeleteForever={handleDeleteForever}
+            onRestore={handleRestoreNote}
           />
         )}
       </main>

@@ -3,6 +3,7 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Modal from '../UI/Modal';
+import TableOfContents from './TableOfContents';
 import { Table } from '@tiptap/extension-table';
 import { TableRow } from '@tiptap/extension-table-row';
 import { TableHeader } from '@tiptap/extension-table-header';
@@ -17,6 +18,8 @@ import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { ResizableImage } from './Extensions/ResizableImage';
+import GlobalDragHandle from 'tiptap-extension-global-drag-handle';
+import { LinkCard } from './Extensions/LinkCard';
 import {
     TextBoldIcon,
     TextItalicIcon,
@@ -106,6 +109,13 @@ const Editor = ({ note, notebooks, onUpdate }) => {
     const editor = useEditor({
         extensions: [
             StarterKit,
+            GlobalDragHandle.configure({
+                dragHandleWidth: 20,
+                scrollTreshold: 100,
+            }),
+            LinkCard.configure({
+                HTMLAttributes: { class: 'link-card-block' },
+            }),
             Placeholder.configure({
                 placeholder: ({ node }) => {
                     if (node.type.name === 'heading') return `Heading ${node.attrs.level}`;
@@ -202,6 +212,11 @@ const Editor = ({ note, notebooks, onUpdate }) => {
 
     const activeNotebook = notebooks.find(nb => nb.id === note.notebookId);
 
+    const addLinkCard = () => {
+        const url = window.prompt('Enter link URL');
+        if (url) editor.chain().focus().insertContent({ type: 'linkCard', attrs: { href: url } }).run();
+    };
+
     const commandItems = [
         { title: 'Text', icon: <TextIcon size={18} />, action: () => editor.chain().focus().setParagraph().run() },
         { title: 'Heading 1', icon: <Heading01Icon size={18} />, action: () => editor.chain().focus().setNode('heading', { level: 1 }).run() },
@@ -218,6 +233,7 @@ const Editor = ({ note, notebooks, onUpdate }) => {
         { title: 'Insert Date', icon: <Calendar03Icon size={18} />, action: () => editor.chain().focus().insertContent(new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })).run() },
         { title: 'Handwritten Note', icon: <HandIcon size={18} />, action: () => editor.chain().focus().toggleBlockquote().run() },
         { title: 'Image', icon: <Image01Icon size={18} />, action: () => addImage() },
+        { title: 'Link Card', icon: <Link01Icon size={18} />, action: () => addLinkCard() },
     ];
 
     const filteredCommands = commandItems.filter(item =>
@@ -369,32 +385,8 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                 </div>
             </nav>
 
-            {/* Document Outline Overlay */}
-            {showOutline && (
-                <div className="outline-overlay" onClick={() => setShowOutline(false)}>
-                    <div className="outline-panel" onClick={e => e.stopPropagation()}>
-                        <div className="outline-header">
-                            <h3>Document Outline</h3>
-                            <button onClick={() => setShowOutline(false)}>✕</button>
-                        </div>
-                        <div className="outline-content">
-                            {getOutline().length > 0 ? (
-                                getOutline().map((h, i) => (
-                                    <button
-                                        key={i}
-                                        className={`outline-item level-${h.level}`}
-                                        onClick={() => scrollToHeading(h.pos)}
-                                    >
-                                        {h.text}
-                                    </button>
-                                ))
-                            ) : (
-                                <p className="outline-empty">No headings found</p>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            )}
+            {/* Floating Table of Contents */}
+            {showOutline && <TableOfContents editor={editor} />}
 
             <div className="editor-scrollable">
                 <div className="editor-content-wrapper">
