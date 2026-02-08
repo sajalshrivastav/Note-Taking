@@ -322,40 +322,12 @@
     font-family: 'Shadows Into Light', cursive;
 }
 
-.font-selector option[value="Indie Flower"] {
-    font-family: 'Indie Flower', cursive;
-}
-
-.font-selector option[value="Architects Daughter"] {
-    font-family: 'Architects Daughter', cursive;
-}
-
 .font-selector option[value="Permanent Marker"] {
     font-family: 'Permanent Marker', cursive;
 }
 
-.font-selector option[value="Rock Salt"] {
-    font-family: 'Rock Salt', cursive;
-}
-
-.font-selector option[value="Gloria Hallelujah"] {
-    font-family: 'Gloria Hallelujah', cursive;
-}
-
-.font-selector option[value="Patrick Hand"] {
-    font-family: 'Patrick Hand', cursive;
-}
-
 .font-selector option[value="Dancing Script"] {
     font-family: 'Dancing Script', cursive;
-}
-
-.font-selector option[value="Sacramento"] {
-    font-family: 'Sacramento', cursive;
-}
-
-.font-selector option[value="Amatic SC"] {
-    font-family: 'Amatic SC', cursive;
 }
 
 .font-selector option[value="Courier Prime"] {

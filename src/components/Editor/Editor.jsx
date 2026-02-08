@@ -474,15 +474,8 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                         <option value="Inter">Default</option>
                         <option value="Caveat">Handwriting</option>
                         <option value="Shadows Into Light">Journal</option>
-                        <option value="Indie Flower">Casual</option>
-                        <option value="Architects Daughter">Architect</option>
                         <option value="Permanent Marker">Marker</option>
-                        <option value="Rock Salt">Grungy</option>
-                        <option value="Gloria Hallelujah">Handboard</option>
-                        <option value="Patrick Hand">Felt Pen</option>
                         <option value="Dancing Script">Cursive</option>
-                        <option value="Sacramento">Thin Script</option>
-                        <option value="Amatic SC">Tall & Skinny</option>
                         <option value="Courier Prime">Typewriter</option>
                         <option value="Fira Code">Monospace</option>
                     </select>

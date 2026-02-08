@@ -43,7 +43,7 @@ const Sidebar = ({
     { id: 'trash', icon: Delete02Icon, label: 'Trash' },
   ];
 
-  const recentNotes = notes.slice(0, 5);
+  const recentNotes = notes.slice(0, 3);
 
   return (
     <aside className="sidebar">
