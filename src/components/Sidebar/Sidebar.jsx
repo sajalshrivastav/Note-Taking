@@ -156,11 +156,14 @@ const Sidebar = ({
       </div>
 
       <div className="sidebar-footer">
-        <div className="user-profile">
+        <button
+          className="user-profile"
+          onClick={() => onTabChange('settings')}
+        >
           <div className="avatar">JD</div>
           <span className="user-name">John Doe</span>
           <Settings02Icon size={16} style={{ marginLeft: 'auto', color: 'var(--text-muted)' }} />
-        </div>
+        </button>
       </div>
     </aside>
   );

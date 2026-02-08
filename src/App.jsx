@@ -5,6 +5,7 @@ import Editor from './components/Editor/Editor';
 import Focus from './components/Focus/Focus';
 import Tags from './components/Tags/Tags';
 import Trash from './components/Trash/Trash';
+import Settings from './components/Settings/Settings';
 import Modal from './components/UI/Modal';
 import { AlertCircleIcon, InformationCircleIcon } from 'hugeicons-react';
 import './styles/index.css';
@@ -53,6 +54,41 @@ const App = () => {
   useEffect(() => {
     localStorage.setItem('onyx-tasks', JSON.stringify(tasks));
   }, [tasks]);
+
+  const handleExportData = () => {
+    const data = {
+      notes,
+      notebooks,
+      tasks,
+      exportDate: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `onyx-notes-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportData = (data) => {
+    if (data.notes) setNotes(data.notes);
+    if (data.notebooks) setNotebooks(data.notebooks);
+    if (data.tasks) setTasks(data.tasks);
+    alert('Data imported successfully!');
+  };
+
+  const handleClearData = () => {
+    if (confirm('Are you absolutely sure? This will delete ALL your notes, notebooks, and tasks permanently!')) {
+      setNotes([]);
+      setNotebooks([]);
+      setTasks([]);
+      setCurrentNote(null);
+      setSelectedNotebookId(null);
+      localStorage.clear();
+      alert('All data has been cleared.');
+    }
+  };
 
   const handleUpdateNote = (updatedNote) => {
     const newNotes = notes.map(n =>
@@ -238,6 +274,14 @@ const App = () => {
             notes={notes}
             onDeleteForever={handleDeleteForever}
             onRestore={handleRestoreNote}
+          />
+        )}
+
+        {activeTab === 'settings' && (
+          <Settings
+            onExportData={handleExportData}
+            onImportData={handleImportData}
+            onClearData={handleClearData}
           />
         )}
       </main>
