@@ -1,6 +1,13 @@
 import React, { useRef, useEffect, useState } from 'react';
 
-const DrawingOverlay = ({ isDrawingMode, initialStrokes, onSave }) => {
+const DrawingOverlay = ({
+    isDrawingMode,
+    initialStrokes,
+    onSave,
+    currentColor = '#ef4444',
+    currentSize = 3,
+    currentTool = 'pen'
+}) => {
     const canvasRef = useRef(null);
     const containerRef = useRef(null);
     const [isDrawing, setIsDrawing] = useState(false);
@@ -8,7 +15,6 @@ const DrawingOverlay = ({ isDrawingMode, initialStrokes, onSave }) => {
     const [currentStroke, setCurrentStroke] = useState([]);
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
-    // Handle resizing to match parent editor size
     useEffect(() => {
         if (!containerRef.current) return;
 
@@ -21,12 +27,7 @@ const DrawingOverlay = ({ isDrawingMode, initialStrokes, onSave }) => {
 
         const ResizeObserver = window.ResizeObserver;
         if (ResizeObserver) {
-            // ResizeObserver needs to observe the parent of the absolute overlay
-            // Ideally observe the `editor-content-wrapper` or document body height
-            // But observing container itself while absolute: 100% works if parent changes.
-            // But parent (Editor wrapper) changes height on content change.
             const observer = new ResizeObserver(updateSize);
-            // We observe the parent element if possible, or just the container.
             if (containerRef.current.parentElement) {
                 observer.observe(containerRef.current.parentElement);
             }
@@ -37,14 +38,12 @@ const DrawingOverlay = ({ isDrawingMode, initialStrokes, onSave }) => {
         }
     }, []);
 
-    // Also update strokes if initialStrokes changes externally (e.g. loading note)
     useEffect(() => {
         if (initialStrokes) {
             setStrokes(initialStrokes);
         }
     }, [initialStrokes]);
 
-    // Draw function
     const draw = (ctx, strokesToDraw) => {
         ctx.clearRect(0, 0, dimensions.width, dimensions.height);
         ctx.lineCap = 'round';
@@ -52,18 +51,26 @@ const DrawingOverlay = ({ isDrawingMode, initialStrokes, onSave }) => {
 
         strokesToDraw.forEach(stroke => {
             if (!stroke.points || stroke.points.length < 2) return;
+
+            // Set composite operation based on tool
+            // 'destination-out' erases existing content
+            ctx.globalCompositeOperation = stroke.tool === 'eraser' ? 'destination-out' : 'source-over';
+
             ctx.beginPath();
             ctx.lineWidth = stroke.size || 3;
-            ctx.strokeStyle = stroke.color || '#ef4444'; // Red pen
+            ctx.strokeStyle = stroke.tool === 'eraser' ? '#000000' : (stroke.color || '#ef4444');
+
             ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
             for (let i = 1; i < stroke.points.length; i++) {
                 ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
             }
             ctx.stroke();
         });
+
+        // Reset composite operation for future drawing or next frame
+        ctx.globalCompositeOperation = 'source-over';
     };
 
-    // Render loop
     useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas || dimensions.width === 0) return;
@@ -77,18 +84,22 @@ const DrawingOverlay = ({ isDrawingMode, initialStrokes, onSave }) => {
         const ctx = canvas.getContext('2d');
         ctx.scale(ratio, ratio);
 
+        // Combine stored strokes with current active stroke for rendering
         const allStrokes = [...strokes];
         if (currentStroke.length > 0) {
-            allStrokes.push({ points: currentStroke, color: '#ef4444', size: 3 });
+            allStrokes.push({
+                points: currentStroke,
+                color: currentColor,
+                size: currentSize,
+                tool: currentTool
+            });
         }
         draw(ctx, allStrokes);
 
-    }, [strokes, currentStroke, dimensions]);
+    }, [strokes, currentStroke, dimensions, currentColor, currentSize, currentTool]);
 
     const handlePointerDown = (e) => {
         if (!isDrawingMode) return;
-        // e.preventDefault(); // Might break scrolling if not careful, but required for drawing
-        // Only prevent default if we are in drawing mode to stop text selection/scrolling
         e.stopPropagation();
 
         const rect = canvasRef.current.getBoundingClientRect();
@@ -113,7 +124,12 @@ const DrawingOverlay = ({ isDrawingMode, initialStrokes, onSave }) => {
         if (!isDrawing) return;
         setIsDrawing(false);
         if (currentStroke.length > 1) {
-            const newStrokes = [...strokes, { points: currentStroke, color: '#ef4444', size: 3 }];
+            const newStrokes = [...strokes, {
+                points: currentStroke,
+                color: currentColor,
+                size: currentSize,
+                tool: currentTool
+            }];
             setStrokes(newStrokes);
             onSave(newStrokes);
         }
@@ -144,6 +160,7 @@ const DrawingOverlay = ({ isDrawingMode, initialStrokes, onSave }) => {
                     touchAction: 'none',
                     pointerEvents: isDrawingMode ? 'auto' : 'none',
                     cursor: isDrawingMode ? 'crosshair' : 'default'
+                    // If eraser, maybe change cursor?
                 }}
             />
         </div>

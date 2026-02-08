@@ -59,7 +59,7 @@ const lowlight = createLowlight(common);
 import './Editor.css';
 import FloatingYouTube from './FloatingYouTube';
 import DrawingOverlay from './DrawingOverlay';
-import { Youtube } from 'lucide-react';
+import { Youtube, MousePointer2, Eraser, Pen, Trash2, Palette } from 'lucide-react';
 
 const SearchHighlighter = Extension.create({
     name: 'searchHighlighter',
@@ -114,7 +114,10 @@ const Editor = ({ note, notebooks, onUpdate }) => {
     const [coverTab, setCoverTab] = useState('link');
     const [tempCoverLink, setTempCoverLink] = useState('');
     const [youtubeUrl, setYoutubeUrl] = useState(null);
-    const [isDrawingMode, setIsDrawingMode] = useState(false);
+    const [activeTool, setActiveTool] = useState('select'); // 'select', 'pen', 'eraser'
+    const isDrawingMode = activeTool !== 'select';
+    const [drawingColor, setDrawingColor] = useState('#ef4444');
+    const [drawingSize, setDrawingSize] = useState(3);
 
     const fileInputRef = useRef(null);
     const paletteInputRef = useRef(null);
@@ -475,8 +478,176 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                         <DrawingOverlay
                             isDrawingMode={isDrawingMode}
                             initialStrokes={note?.drawing}
+                            currentColor={drawingColor}
+                            currentSize={drawingSize}
+                            currentTool={activeTool}
                             onSave={(strokes) => onUpdate({ ...note, drawing: strokes })}
                         />
+
+                        {/* Drawing Toolbar UI */}
+                        {isDrawingMode && (
+                            <>
+                                {/* Floating Style Panel (Top Right, fixed) */}
+                                {activeTool === 'pen' && (
+                                    <div className="drawing-style-panel" style={{
+                                        position: 'fixed',
+                                        top: '100px',
+                                        right: '25px',
+                                        zIndex: 1000,
+                                        background: '#2c2c2e',
+                                        border: '1px solid #444',
+                                        borderRadius: '12px',
+                                        padding: '16px',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: '16px',
+                                        boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+                                        width: '160px'
+                                    }}>
+                                        {/* Colors Grid */}
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+                                            {['#ffffff', '#9ca3af', '#c084fc', '#3b82f6', '#fcd34d', '#fb923c', '#4ade80', '#f87171'].map(color => (
+                                                <button
+                                                    key={color}
+                                                    onClick={() => setDrawingColor(color)}
+                                                    style={{
+                                                        width: '24px',
+                                                        height: '24px',
+                                                        borderRadius: '50%',
+                                                        background: color,
+                                                        border: drawingColor === color ? '2px solid white' : 'none',
+                                                        boxShadow: drawingColor === color ? '0 0 0 2px #2c2c2e, 0 0 0 4px white' : 'none',
+                                                        cursor: 'pointer',
+                                                        padding: 0
+                                                    }}
+                                                    title={color}
+                                                />
+                                            ))}
+                                        </div>
+
+                                        <div style={{ height: '1px', background: '#444', width: '100%' }} />
+
+                                        {/* Sizes */}
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            {[2, 4, 8, 12].map((size, index) => (
+                                                <button
+                                                    key={size}
+                                                    onClick={() => setDrawingSize(size)}
+                                                    style={{
+                                                        width: '32px',
+                                                        height: '32px',
+                                                        borderRadius: '8px',
+                                                        background: drawingSize === size ? '#444' : 'transparent',
+                                                        color: drawingSize === size ? '#fff' : '#9ca3af',
+                                                        border: 'none',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        cursor: 'pointer',
+                                                        fontSize: '14px',
+                                                        fontWeight: 500
+                                                    }}
+                                                    title={`Size ${size}`}
+                                                >
+                                                    {['S', 'M', 'L', 'XL'][index]}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Main Toolbar (Bottom Center, fixed) */}
+                                <div className="drawing-main-toolbar" style={{
+                                    position: 'fixed',
+                                    bottom: '14%',
+                                    left: '50%',
+                                    transform: 'translateX(-50%)',
+                                    zIndex: 1000,
+                                    background: '#2c2c2e',
+                                    border: '1px solid #444',
+                                    borderRadius: '16px',
+                                    padding: '8px 12px',
+                                    display: 'flex',
+                                    gap: '8px',
+                                    boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                                    alignItems: 'center'
+                                }}>
+                                    <button
+                                        onClick={() => setActiveTool('select')}
+                                        className={`toolbar-btn`}
+                                        title="Select / Interact"
+                                        style={{
+                                            background: activeTool === 'select' ? '#3b82f6' : 'transparent',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            padding: '8px',
+                                            color: activeTool === 'select' ? '#fff' : '#9ca3af',
+                                            cursor: 'pointer',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                        }}
+                                    >
+                                        <MousePointer2 size={20} />
+                                    </button>
+
+                                    <button
+                                        onClick={() => setActiveTool('pen')}
+                                        className={`toolbar-btn`}
+                                        title="Pen"
+                                        style={{
+                                            background: activeTool === 'pen' ? '#3b82f6' : 'transparent',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            padding: '8px',
+                                            color: activeTool === 'pen' ? '#fff' : '#9ca3af',
+                                            cursor: 'pointer',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                        }}
+                                    >
+                                        <Pen size={20} />
+                                    </button>
+
+                                    <button
+                                        onClick={() => setActiveTool('eraser')}
+                                        className={`toolbar-btn`}
+                                        title="Eraser"
+                                        style={{
+                                            background: activeTool === 'eraser' ? '#3b82f6' : 'transparent',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            padding: '8px',
+                                            color: activeTool === 'eraser' ? '#fff' : '#9ca3af',
+                                            cursor: 'pointer',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                        }}
+                                    >
+                                        <Eraser size={20} />
+                                    </button>
+
+                                    <div style={{ width: '1px', height: '24px', background: '#444', margin: '0 4px' }} />
+
+                                    <button
+                                        onClick={() => {
+                                            if (window.confirm('Clear all drawings?')) {
+                                                onUpdate({ ...note, drawing: [] });
+                                            }
+                                        }}
+                                        className="toolbar-btn"
+                                        title="Clear All"
+                                        style={{
+                                            background: 'transparent',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            padding: '8px',
+                                            color: '#ef4444',
+                                            cursor: 'pointer',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                        }}
+                                    >
+                                        <Trash2 size={20} />
+                                    </button>
+                                </div>
+                            </>
+                        )}
 
                         {showOutline && <TableOfContents editor={editor} />}
                         {showTableMenu && <TableMenu editor={editor} />}
@@ -586,7 +757,7 @@ const Editor = ({ note, notebooks, onUpdate }) => {
 
                         <button
                             className={`toolbar-btn ${isDrawingMode ? 'is-active' : ''}`}
-                            onClick={() => setIsDrawingMode(!isDrawingMode)}
+                            onClick={() => setActiveTool(isDrawingMode ? 'select' : 'pen')}
                             title="Toggle Drawing Mode"
                         >
                             <PaintBrush01Icon size={18} />
