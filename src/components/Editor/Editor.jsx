@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
-import Image from '@tiptap/extension-image';
 import Modal from '../UI/Modal';
 import { Table } from '@tiptap/extension-table';
 import { TableRow } from '@tiptap/extension-table-row';
@@ -17,6 +16,7 @@ import { common, createLowlight } from 'lowlight';
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { ResizableImage } from './Extensions/ResizableImage';
 import {
     TextBoldIcon,
     TextItalicIcon,
@@ -113,8 +113,8 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                 },
                 includeChildren: true,
             }),
-            Image.configure({
-                HTMLAttributes: { class: 'editor-image' },
+            ResizableImage.configure({
+                HTMLAttributes: { class: 'resizable-image' },
             }),
             SearchHighlighter.configure({
                 searchQuery: docSearchQuery,
@@ -143,6 +143,28 @@ const Editor = ({ note, notebooks, onUpdate }) => {
             handleKeyDown: (view, e) => {
                 if ((e.metaKey || e.ctrlKey) && (e.key === '/' || e.code === 'Slash')) {
                     setShowCommandPalette(true);
+                    return true;
+                }
+                return false;
+            },
+            handlePaste: (view, event) => {
+                const items = Array.from(event.clipboardData?.items || []);
+                const item = items.find(item => item.type.indexOf('image') === 0);
+
+                if (item) {
+                    event.preventDefault();
+                    const file = item.getAsFile();
+                    const reader = new FileReader();
+
+                    reader.onload = (e) => {
+                        const { schema } = view.state;
+                        // Use the default image node structure which ResizableImage relies on
+                        const node = schema.nodes.resizableImage.create({ src: e.target.result });
+                        const transaction = view.state.tr.replaceSelectionWith(node);
+                        view.dispatch(transaction);
+                    };
+
+                    reader.readAsDataURL(file);
                     return true;
                 }
                 return false;
