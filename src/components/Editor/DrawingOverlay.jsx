@@ -50,24 +50,61 @@ const DrawingOverlay = ({
         ctx.lineJoin = 'round';
 
         strokesToDraw.forEach(stroke => {
-            if (!stroke.points || stroke.points.length < 2) return;
+            if (!stroke.points || stroke.points.length === 0) return;
 
-            // Set composite operation based on tool
-            // 'destination-out' erases existing content
             ctx.globalCompositeOperation = stroke.tool === 'eraser' ? 'destination-out' : 'source-over';
-
             ctx.beginPath();
             ctx.lineWidth = stroke.size || 3;
+            // For eraser, color doesn't matter as we use destination-out
             ctx.strokeStyle = stroke.tool === 'eraser' ? '#000000' : (stroke.color || '#ef4444');
 
-            ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
-            for (let i = 1; i < stroke.points.length; i++) {
-                ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+            if (stroke.tool === 'rectangle') {
+                if (stroke.points.length < 2) return;
+                const start = stroke.points[0];
+                const end = stroke.points[stroke.points.length - 1]; // Use last point for drag preview
+                ctx.strokeRect(start.x, start.y, end.x - start.x, end.y - start.y);
+            } else if (stroke.tool === 'circle') {
+                if (stroke.points.length < 2) return;
+                const start = stroke.points[0];
+                const end = stroke.points[stroke.points.length - 1];
+                const radiusX = Math.abs(end.x - start.x) / 2;
+                const radiusY = Math.abs(end.y - start.y) / 2;
+                const centerX = (start.x + end.x) / 2;
+                const centerY = (start.y + end.y) / 2;
+
+                ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, 2 * Math.PI);
+                ctx.stroke();
+            } else if (stroke.tool === 'arrow') {
+                if (stroke.points.length < 2) return;
+                const start = stroke.points[0];
+                const end = stroke.points[stroke.points.length - 1];
+
+                // Draw line
+                ctx.moveTo(start.x, start.y);
+                ctx.lineTo(end.x, end.y);
+                ctx.stroke();
+
+                // Draw arrow head
+                const angle = Math.atan2(end.y - start.y, end.x - start.x);
+                const headLength = (stroke.size || 3) * 4;
+
+                ctx.beginPath();
+                ctx.moveTo(end.x, end.y);
+                ctx.lineTo(end.x - headLength * Math.cos(angle - Math.PI / 6), end.y - headLength * Math.sin(angle - Math.PI / 6));
+                ctx.lineTo(end.x, end.y);
+                ctx.lineTo(end.x - headLength * Math.cos(angle + Math.PI / 6), end.y - headLength * Math.sin(angle + Math.PI / 6));
+                ctx.stroke();
+            } else {
+                // Pen / Eraser (Standard Freehand)
+                if (stroke.points.length < 2) return;
+                ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+                for (let i = 1; i < stroke.points.length; i++) {
+                    ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+                }
+                ctx.stroke();
             }
-            ctx.stroke();
         });
 
-        // Reset composite operation for future drawing or next frame
         ctx.globalCompositeOperation = 'source-over';
     };
 
@@ -117,7 +154,14 @@ const DrawingOverlay = ({
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
 
-        setCurrentStroke(prev => [...prev, { x, y }]);
+        // For shapes, we only need start and current end point
+        if (['rectangle', 'circle', 'arrow'].includes(currentTool)) {
+            // Keep start point (index 0), update end point
+            setCurrentStroke(prev => [prev[0], { x, y }]);
+        } else {
+            // For pen, append points
+            setCurrentStroke(prev => [...prev, { x, y }]);
+        }
     };
 
     const handlePointerUp = () => {
@@ -160,7 +204,6 @@ const DrawingOverlay = ({
                     touchAction: 'none',
                     pointerEvents: isDrawingMode ? 'auto' : 'none',
                     cursor: isDrawingMode ? 'crosshair' : 'default'
-                    // If eraser, maybe change cursor?
                 }}
             />
         </div>

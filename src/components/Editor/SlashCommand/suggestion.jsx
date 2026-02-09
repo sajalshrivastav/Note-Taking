@@ -12,7 +12,8 @@ import {
     TextIcon,
     Task01Icon,
     Image01Icon,
-    PaintBrush01Icon
+    PaintBrush01Icon,
+    TableIcon
 } from 'hugeicons-react';
 
 export default {
@@ -24,6 +25,14 @@ export default {
                 icon: <TextIcon size={18} />,
                 command: ({ editor, range }) => {
                     editor.chain().focus().deleteRange(range).setParagraph().run();
+                },
+            },
+            {
+                title: 'Table',
+                description: 'Insert a 3x3 table.',
+                icon: <TableIcon size={18} />,
+                command: ({ editor, range }) => {
+                    editor.chain().focus().deleteRange(range).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
                 },
             },
             {

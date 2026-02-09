@@ -147,7 +147,7 @@
 
 /* Scaled down content width and typography */
 .editor-content-wrapper {
-    max-width: 800px;
+    max-width: 85%;
     width: 100%;
     margin: 0 auto;
     padding: 0 40px;
@@ -923,6 +923,53 @@
 
 .editor-content-wrapper {
     position: relative;
-    padding-bottom: 200px;
+    padding-bottom: 100px;
     /* Extra room to write at the bottom */
+}
+
+/* Table Styles */
+.ProseMirror table {
+    border-collapse: collapse;
+    table-layout: fixed;
+    width: 100%;
+    margin: 1rem 0;
+    overflow: hidden;
+}
+
+.ProseMirror td,
+.ProseMirror th {
+    min-width: 1em;
+    border: 1px solid var(--border-light, #444);
+    padding: 6px 8px;
+    vertical-align: top;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.ProseMirror th {
+    font-weight: 600;
+    text-align: left;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.ProseMirror .selectedCell:after {
+    z-index: 2;
+    position: absolute;
+    content: '';
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(59, 130, 246, 0.2);
+    pointer-events: none;
+}
+
+.ProseMirror .column-resize-handle {
+    position: absolute;
+    right: -2px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background-color: #3b82f6;
+    pointer-events: none;
 }

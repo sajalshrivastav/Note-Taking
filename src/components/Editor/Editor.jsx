@@ -59,7 +59,7 @@ const lowlight = createLowlight(common);
 import './Editor.css';
 import FloatingYouTube from './FloatingYouTube';
 import DrawingOverlay from './DrawingOverlay';
-import { Youtube, MousePointer2, Eraser, Pen, Trash2, Palette } from 'lucide-react';
+import { Youtube, MousePointer2, Eraser, Pen, Trash2, Palette, Square, Circle, ArrowUpRight } from 'lucide-react';
 
 const SearchHighlighter = Extension.create({
     name: 'searchHighlighter',
@@ -624,6 +624,55 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                                     </button>
 
                                     <div style={{ width: '1px', height: '24px', background: '#444', margin: '0 4px' }} />
+
+                                    <button
+                                        onClick={() => setActiveTool('rectangle')}
+                                        className={`toolbar-btn`}
+                                        title="Rectangle"
+                                        style={{
+                                            background: activeTool === 'rectangle' ? '#3b82f6' : 'transparent',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            padding: '8px',
+                                            color: activeTool === 'rectangle' ? '#fff' : '#9ca3af',
+                                            cursor: 'pointer',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                        }}
+                                    >
+                                        <Square size={20} />
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTool('circle')}
+                                        className={`toolbar-btn`}
+                                        title="Circle"
+                                        style={{
+                                            background: activeTool === 'circle' ? '#3b82f6' : 'transparent',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            padding: '8px',
+                                            color: activeTool === 'circle' ? '#fff' : '#9ca3af',
+                                            cursor: 'pointer',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                        }}
+                                    >
+                                        <Circle size={20} />
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTool('arrow')}
+                                        className={`toolbar-btn`}
+                                        title="Arrow"
+                                        style={{
+                                            background: activeTool === 'arrow' ? '#3b82f6' : 'transparent',
+                                            border: 'none',
+                                            borderRadius: '8px',
+                                            padding: '8px',
+                                            color: activeTool === 'arrow' ? '#fff' : '#9ca3af',
+                                            cursor: 'pointer',
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                        }}
+                                    >
+                                        <ArrowUpRight size={20} />
+                                    </button>
 
                                     <button
                                         onClick={() => {
