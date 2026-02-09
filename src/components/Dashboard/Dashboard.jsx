@@ -5,11 +5,12 @@ import {
     StarIcon,
     Clock01Icon,
     Ticket01Icon,
-    MoreHorizontalIcon
+    MoreHorizontalIcon,
+    Delete02Icon
 } from 'hugeicons-react';
 import './Dashboard.css';
 
-const Dashboard = ({ notes, title, onCreateNote, onNoteClick }) => {
+const Dashboard = ({ notes, title, onCreateNote, onNoteClick, onDeleteNote }) => {
     return (
         <div className="dashboard-container">
             <header className="dashboard-header">
@@ -38,7 +39,10 @@ const Dashboard = ({ notes, title, onCreateNote, onNoteClick }) => {
                         {notes.map((note) => (
                             <tr key={note.id} className="note-row" onClick={() => onNoteClick(note)}>
                                 <td className="td-star">
-                                    <button className="row-star-btn">
+                                    <button className="row-star-btn" onClick={(e) => {
+                                        e.stopPropagation();
+                                        // TODO: Toggle favorite
+                                    }}>
                                         <StarIcon size={14} variant={note.favorite ? "solid" : "stroke"} />
                                     </button>
                                 </td>
@@ -70,8 +74,15 @@ const Dashboard = ({ notes, title, onCreateNote, onNoteClick }) => {
                                     </div>
                                 </td>
                                 <td className="td-actions">
-                                    <button className="row-action-btn">
-                                        <MoreHorizontalIcon size={16} />
+                                    <button
+                                        className="row-action-btn delete-btn"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onDeleteNote(note.id);
+                                        }}
+                                        title="Move to Trash"
+                                    >
+                                        <Delete02Icon size={16} />
                                     </button>
                                 </td>
                             </tr>

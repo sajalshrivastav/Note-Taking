@@ -45,15 +45,31 @@ const App = () => {
   });
 
   useEffect(() => {
-    localStorage.setItem('onyx-notes', JSON.stringify(notes));
+    try {
+      localStorage.setItem('onyx-notes', JSON.stringify(notes));
+    } catch (e) {
+      if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+        alert('Storage limit reached! Please try using smaller images or removing some content.');
+      } else {
+        console.error('Failed to save notes:', e);
+      }
+    }
   }, [notes]);
 
   useEffect(() => {
-    localStorage.setItem('onyx-notebooks', JSON.stringify(notebooks));
+    try {
+      localStorage.setItem('onyx-notebooks', JSON.stringify(notebooks));
+    } catch (e) {
+      console.error('Failed to save notebooks:', e);
+    }
   }, [notebooks]);
 
   useEffect(() => {
-    localStorage.setItem('onyx-tasks', JSON.stringify(tasks));
+    try {
+      localStorage.setItem('onyx-tasks', JSON.stringify(tasks));
+    } catch (e) {
+      console.error('Failed to save tasks:', e);
+    }
   }, [tasks]);
 
   const handleExportData = () => {
@@ -193,12 +209,30 @@ const App = () => {
     setCurrentNote(null);
   };
 
-  const handleDeleteNote = (noteId) => {
+  const executeDeleteNote = (noteId) => {
     setNotes(notes.map(n => n.id === noteId ? { ...n, trashed: true } : n));
     if (currentNote?.id === noteId) {
       setCurrentNote(null);
       setActiveTab('home');
     }
+    setModalConfig({ isOpen: false });
+  };
+
+  const handleDeleteNote = (noteId) => {
+    const noteToDelete = notes.find(n => n.id === noteId);
+    setModalConfig({
+      isOpen: true,
+      title: 'Move to Trash',
+      icon: <AlertCircleIcon size={24} color="#ef4444" />,
+      onCancel: () => setModalConfig({ isOpen: false }),
+      children: <p className="modal-message">Are you sure you want to move <b>{noteToDelete?.title || 'Untitled Note'}</b> to trash?</p>,
+      footer: (
+        <>
+          <button className="modal-btn-secondary" onClick={() => setModalConfig({ isOpen: false })}>Cancel</button>
+          <button className="modal-btn-primary danger" onClick={() => executeDeleteNote(noteId)}>Move to Trash</button>
+        </>
+      )
+    });
   };
 
   const handleDeleteForever = (noteId) => {
@@ -242,6 +276,7 @@ const App = () => {
             title={currentNotebook ? currentNotebook.title : 'Overview'}
             onNoteClick={handleNoteClick}
             onCreateNote={() => handleCreateNote(selectedNotebookId)}
+            onDeleteNote={handleDeleteNote}
           />
         )}
 
@@ -250,6 +285,7 @@ const App = () => {
             note={currentNote}
             notebooks={notebooks}
             onUpdate={handleUpdateNote}
+            onDeleteNote={handleDeleteNote}
           />
         )}
 

@@ -1,18 +1,13 @@
 .table-menu {
-    position: fixed;
-    top: 80px;
-    left: 50%;
-    transform: translateX(-50%);
     background: rgba(18, 18, 18, 0.98);
     backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
-    padding: 12px;
+    padding: 10px;
     display: flex;
-    gap: 12px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    gap: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
     z-index: 100;
-    animation: slideDown 0.2s ease-out;
 }
 
 @keyframes slideDown {
@@ -59,7 +54,7 @@
     justify-content: center;
     gap: 2px;
     transition: all 0.2s;
-    min-width: 32px;
+    min-width: 36px;
     height: 32px;
 }
 
@@ -67,6 +62,12 @@
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.2);
     transform: translateY(-1px);
+}
+
+.table-menu button.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
 }
 
 .table-menu button.danger:hover {

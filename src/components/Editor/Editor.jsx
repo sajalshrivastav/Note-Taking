@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
+import { BubbleMenu as BubbleMenuComponent } from '@tiptap/react/menus';
+import BubbleMenu from '@tiptap/extension-bubble-menu';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Modal from '../UI/Modal';
@@ -101,7 +103,30 @@ const SearchHighlighter = Extension.create({
     },
 })
 
-const Editor = ({ note, notebooks, onUpdate }) => {
+const compressImage = (dataUrl, maxWidth = 1200, quality = 0.7) => {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.src = dataUrl;
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxWidth) {
+                height = (maxWidth / width) * height;
+                width = maxWidth;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+    });
+};
+
+const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
     const [title, setTitle] = useState(note?.title || '');
     const [isNBSelectorOpen, setIsNBSelectorOpen] = useState(false);
     const [showCoverModal, setShowCoverModal] = useState(false);
@@ -157,6 +182,9 @@ const Editor = ({ note, notebooks, onUpdate }) => {
             TaskItem.configure({
                 nested: true,
             }),
+            BubbleMenu.configure({
+                element: null, // We'll provide it in the React component
+            }),
             CodeBlockLowlight.configure({
                 lowlight,
             }),
@@ -184,10 +212,11 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                     const file = item.getAsFile();
                     const reader = new FileReader();
 
-                    reader.onload = (e) => {
+                    reader.onload = async (e) => {
+                        const compressed = await compressImage(e.target.result, 800, 0.6);
                         const { schema } = view.state;
                         // Use the default image node structure which ResizableImage relies on
-                        const node = schema.nodes.resizableImage.create({ src: e.target.result });
+                        const node = schema.nodes.resizableImage.create({ src: compressed });
                         const transaction = view.state.tr.replaceSelectionWith(node);
                         view.dispatch(transaction);
                     };
@@ -285,8 +314,9 @@ const Editor = ({ note, notebooks, onUpdate }) => {
         const file = e.target.files[0];
         if (file) {
             const reader = new FileReader();
-            reader.onload = (event) => {
-                onUpdate({ coverImage: event.target.result });
+            reader.onload = async (event) => {
+                const compressed = await compressImage(event.target.result, 1200, 0.7);
+                onUpdate({ coverImage: compressed });
                 setShowCoverModal(false);
             };
             reader.readAsDataURL(file);
@@ -699,7 +729,16 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                         )}
 
                         {showOutline && <TableOfContents editor={editor} />}
-                        {showTableMenu && <TableMenu editor={editor} />}
+
+                        {editor && (
+                            <BubbleMenuComponent
+                                editor={editor}
+                                tippyOptions={{ duration: 100, zIndex: 999, maxWidth: 'none' }}
+                                shouldShow={({ editor }) => editor.isActive('table')}
+                            >
+                                <TableMenu editor={editor} />
+                            </BubbleMenuComponent>
+                        )}
                     </div>
                 </div>
             </div>
@@ -820,6 +859,16 @@ const Editor = ({ note, notebooks, onUpdate }) => {
                             title="Quick Actions"
                         >
                             <AiMagicIcon size={18} />
+                        </button>
+
+                        <div className="divider" />
+
+                        <button
+                            className="toolbar-btn danger"
+                            onClick={() => onDeleteNote(note.id)}
+                            title="Delete Note"
+                        >
+                            <Delete02Icon size={18} color="#ef4444" />
                         </button>
                     </div>
                 )
