@@ -164,8 +164,8 @@ const Sidebar = ({
           className="user-profile"
           onClick={() => onTabChange('settings')}
         >
-          <div className="avatar">JD</div>
-          <span className="user-name">John Doe</span>
+          <div className="avatar">SS</div>
+          <span className="user-name">Sajal Shrivastav</span>
           <Settings02Icon size={16} style={{ marginLeft: 'auto', color: 'var(--text-muted)' }} />
         </button>
       </div>

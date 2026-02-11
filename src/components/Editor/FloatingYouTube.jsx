@@ -1,18 +1,26 @@
 import React, { useState, useRef } from 'react';
 import Draggable from 'react-draggable';
-import { X, Maximize2, Minimize2, GripHorizontal } from 'lucide-react';
+import { ResizableBox } from 'react-resizable';
+import { X, Maximize2, Minimize2, GripHorizontal, Youtube } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const FloatingYouTube = ({ url, onClose }) => {
     const [isExpanded, setIsExpanded] = useState(true);
+    const [size, setSize] = useState({ width: 480, height: 270 });
     const nodeRef = useRef(null);
 
-    // Convert regular YouTube link to embed link
     const getEmbedUrl = (link) => {
         try {
             const urlObj = new URL(link);
             let videoId = '';
 
+            // Handle Playlist
+            if (urlObj.searchParams.has('list')) {
+                const listId = urlObj.searchParams.get('list');
+                return `https://www.youtube.com/embed/videoseries?list=${listId}`;
+            }
+
+            // Handle Single Video
             if (urlObj.hostname === 'youtu.be') {
                 videoId = urlObj.pathname.slice(1);
             } else {
@@ -30,7 +38,7 @@ const FloatingYouTube = ({ url, onClose }) => {
     if (!embedUrl) return null;
 
     return (
-        <Draggable handle=".yt-drag-handle" nodeRef={nodeRef}>
+        <Draggable handle=".yt-drag-handle" nodeRef={nodeRef} bounds="parent">
             <div
                 ref={nodeRef}
                 style={{
@@ -46,7 +54,6 @@ const FloatingYouTube = ({ url, onClose }) => {
                     exit={{ opacity: 0, scale: 0.9, y: 20 }}
                     className="floating-yt-container"
                     style={{
-                        width: isExpanded ? '400px' : '200px',
                         background: '#1a1a1a',
                         borderRadius: '12px',
                         overflow: 'hidden',
@@ -65,6 +72,7 @@ const FloatingYouTube = ({ url, onClose }) => {
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <GripHorizontal size={14} color="#666" />
+                            <Youtube size={14} color="#ff0000" />
                             <span style={{ fontSize: '11px', color: '#999', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>YouTube Player</span>
                         </div>
                         <div style={{ display: 'flex', gap: '4px' }}>
@@ -87,19 +95,29 @@ const FloatingYouTube = ({ url, onClose }) => {
                         {isExpanded && (
                             <motion.div
                                 initial={{ height: 0 }}
-                                animate={{ height: '225px' }}
+                                animate={{ height: 'auto' }}
                                 exit={{ height: 0 }}
                                 style={{ width: '100%', overflow: 'hidden' }}
                             >
-                                <iframe
-                                    width="100%"
-                                    height="100%"
-                                    src={embedUrl}
-                                    title="YouTube video player"
-                                    frameBorder="0"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                    allowFullScreen
-                                ></iframe>
+                                <ResizableBox
+                                    width={size.width}
+                                    height={size.height}
+                                    minConstraints={[320, 180]}
+                                    maxConstraints={[1280, 720]}
+                                    onResizeStop={(e, data) => setSize({ width: data.size.width, height: data.size.height })}
+                                    lockAspectRatio={true}
+                                >
+                                    <iframe
+                                        width="100%"
+                                        height="100%"
+                                        src={embedUrl}
+                                        title="YouTube video player"
+                                        frameBorder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        allowFullScreen
+                                        style={{ display: 'block' }}
+                                    ></iframe>
+                                </ResizableBox>
                             </motion.div>
                         )}
                     </AnimatePresence>

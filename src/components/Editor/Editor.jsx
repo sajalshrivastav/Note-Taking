@@ -62,7 +62,8 @@ import {
     File02Icon,
     CdIcon,
     Note01Icon,
-    Copy01Icon
+    Copy01Icon,
+    Add01Icon
 } from 'hugeicons-react';
 
 import jsPDF from 'jspdf';
@@ -75,7 +76,7 @@ import './Editor.css';
 import FloatingYouTube from './FloatingYouTube';
 import FloatingVideo from './FloatingVideo';
 import DrawingOverlay from './DrawingOverlay';
-import { Youtube, MousePointer2, Eraser, Pen, Trash2, Palette, Square, Circle, ArrowUpRight, Video } from 'lucide-react';
+import { Youtube, MousePointer2, Eraser, Pen, Trash2, Palette, Square, Circle, ArrowUpRight, Video, X } from 'lucide-react';
 
 const SearchHighlighter = Extension.create({
     name: 'searchHighlighter',
@@ -159,6 +160,7 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
     const [drawingSize, setDrawingSize] = useState(3);
     const [isExportOpen, setIsExportOpen] = useState(false);
     const [isExporting, setIsExporting] = useState(false);
+    const [showVideoLibrary, setShowVideoLibrary] = useState(false);
     const exportDropdownRef = useRef(null);
 
     const [localVideo, setLocalVideo] = useState(null);
@@ -338,6 +340,23 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
         { title: 'Image', icon: <Image01Icon size={18} />, action: () => addImage() },
         { title: 'Link Card', icon: <Link01Icon size={18} />, action: () => addLinkCard() },
         { title: 'Video Lecture (Local)', icon: <Video size={18} />, action: () => videoInputRef.current?.click() },
+        {
+            title: 'Save Current Video to Library',
+            icon: <Book02Icon size={18} />,
+            action: () => {
+                const url = youtubeUrl || (localVideo ? localVideo.url : null);
+                if (!url) {
+                    alert('No video is currently playing.');
+                    return;
+                }
+                const name = prompt('Enter a name for this video:', localVideo ? localVideo.name : 'YouTube Video');
+                if (name) {
+                    const library = note.videoLibrary || [];
+                    onUpdate({ videoLibrary: [...library, { name, url, type: youtubeUrl ? 'youtube' : 'local', date: new Date().toISOString() }] });
+                    setShowVideoLibrary(true);
+                }
+            }
+        },
     ];
 
     const filteredCommands = commandItems.filter(item =>
@@ -708,6 +727,13 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
                         title="Document Outline"
                     >
                         <Menu01Icon size={20} />
+                    </button>
+                    <button
+                        className={`nav-action-btn ${showVideoLibrary ? 'active' : ''}`}
+                        onClick={() => setShowVideoLibrary(!showVideoLibrary)}
+                        title="Video Library"
+                    >
+                        <Video size={20} />
                     </button>
                     <button className="nav-action-btn" onClick={() => setShowCommandPalette(true)} title="Command Palette">
                         <ZapIcon size={20} />
@@ -1332,6 +1358,63 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
                     />
                 )
             }
+
+            {/* Video Library Panel */}
+            {showVideoLibrary && (
+                <div className={`video-library-panel ${showVideoLibrary ? 'open' : ''}`}>
+                    <div className="library-header">
+                        <h3>VIDEO LIBRARY</h3>
+                        <button onClick={() => setShowVideoLibrary(false)}><X size={16} /></button>
+                    </div>
+                    <div className="library-content">
+                        <button className="add-video-btn" onClick={() => {
+                            const url = prompt('Enter YouTube or Video URL:');
+                            if (url) {
+                                const name = prompt('Video Name:');
+                                if (name) {
+                                    const library = note.videoLibrary || [];
+                                    onUpdate({ videoLibrary: [...library, { name, url, type: url.includes('youtube') || url.includes('youtu.be') ? 'youtube' : 'other', date: new Date().toISOString() }] });
+                                }
+                            }
+                        }}>
+                            <Add01Icon size={14} />
+                            <span>Add New Video</span>
+                        </button>
+
+                        <div className="video-list">
+                            {note.videoLibrary?.length > 0 ? (
+                                note.videoLibrary.map((vid, idx) => (
+                                    <div key={idx} className="video-item">
+                                        <div className="video-item-info" onClick={() => {
+                                            if (vid.type === 'youtube') setYoutubeUrl(vid.url);
+                                            else setLocalVideo({ url: vid.url, name: vid.name });
+                                        }}>
+                                            <div className="video-type-icon">
+                                                {vid.type === 'youtube' ? <Youtube size={14} color="#ff0000" /> : <Video size={14} color="var(--accent-color)" />}
+                                            </div>
+                                            <div className="video-text">
+                                                <span className="video-name">{vid.name}</span>
+                                                <small className="video-date">{new Date(vid.date).toLocaleDateString()}</small>
+                                            </div>
+                                        </div>
+                                        <button className="delete-video-btn" onClick={() => {
+                                            const library = note.videoLibrary.filter((_, i) => i !== idx);
+                                            onUpdate({ videoLibrary: library });
+                                        }}>
+                                            <Trash2 size={14} />
+                                        </button>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="library-empty">
+                                    <Video size={32} />
+                                    <p>No videos saved for this note</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Hidden File Inputs */}
             <input
