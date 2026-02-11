@@ -12,6 +12,9 @@
   "dependencies": {
     "@tiptap/extension-bubble-menu": "^3.19.0",
     "@tiptap/extension-code-block-lowlight": "^3.19.0",
+    "@tiptap/extension-details": "^3.19.0",
+    "@tiptap/extension-details-content": "^2.26.2",
+    "@tiptap/extension-details-summary": "^2.26.2",
     "@tiptap/extension-font-family": "3.19.0",
     "@tiptap/extension-highlight": "^3.19.0",
     "@tiptap/extension-horizontal-rule": "^3.19.0",
@@ -32,7 +35,9 @@
     "@tiptap/suggestion": "^3.19.0",
     "canvas-confetti": "^1.9.4",
     "framer-motion": "^12.33.0",
+    "html2canvas": "^1.4.1",
     "hugeicons-react": "^0.4.0",
+    "jspdf": "^4.1.0",
     "lowlight": "^3.3.0",
     "lucide-react": "^0.563.0",
     "react": "^19.2.0",
@@ -43,6 +48,8 @@
     "tippy.js": "^6.3.7",
     "tiptap-extension-global-drag-handle": "^0.1.18",
     "tldraw": "^4.3.1",
+    "turndown": "^7.2.2",
+    "turndown-plugin-gfm": "^1.0.2",
     "zustand": "^5.0.11"
   },
   "devDependencies": {

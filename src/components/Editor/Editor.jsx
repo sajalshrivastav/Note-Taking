@@ -25,6 +25,9 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { ResizableImage } from './Extensions/ResizableImage';
 import GlobalDragHandle from 'tiptap-extension-global-drag-handle';
 import { LinkCard } from './Extensions/LinkCard';
+import Details from '@tiptap/extension-details';
+import DetailsSummary from '@tiptap/extension-details-summary';
+import DetailsContent from '@tiptap/extension-details-content';
 // SketchNode removed for Global Drawing Mode
 import {
     TextBoldIcon,
@@ -54,14 +57,25 @@ import {
     InformationCircleIcon as CalloutIcon,
     Calendar03Icon,
     Delete02Icon,
-    PaintBrush01Icon
+    PaintBrush01Icon,
+    Download01Icon,
+    File02Icon,
+    CdIcon,
+    Note01Icon,
+    Copy01Icon
 } from 'hugeicons-react';
+
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+import TurndownService from 'turndown';
+import { gfm } from 'turndown-plugin-gfm';
 
 const lowlight = createLowlight(common);
 import './Editor.css';
 import FloatingYouTube from './FloatingYouTube';
+import FloatingVideo from './FloatingVideo';
 import DrawingOverlay from './DrawingOverlay';
-import { Youtube, MousePointer2, Eraser, Pen, Trash2, Palette, Square, Circle, ArrowUpRight } from 'lucide-react';
+import { Youtube, MousePointer2, Eraser, Pen, Trash2, Palette, Square, Circle, ArrowUpRight, Video } from 'lucide-react';
 
 const SearchHighlighter = Extension.create({
     name: 'searchHighlighter',
@@ -143,7 +157,12 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
     const isDrawingMode = activeTool !== 'select';
     const [drawingColor, setDrawingColor] = useState('#ef4444');
     const [drawingSize, setDrawingSize] = useState(3);
+    const [isExportOpen, setIsExportOpen] = useState(false);
+    const [isExporting, setIsExporting] = useState(false);
+    const exportDropdownRef = useRef(null);
 
+    const [localVideo, setLocalVideo] = useState(null);
+    const videoInputRef = useRef(null);
     const fileInputRef = useRef(null);
     const paletteInputRef = useRef(null);
 
@@ -182,6 +201,14 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
             TaskItem.configure({
                 nested: true,
             }),
+            Details.configure({
+                persist: true,
+                HTMLAttributes: {
+                    class: 'details',
+                },
+            }),
+            DetailsSummary,
+            DetailsContent,
             BubbleMenu.configure({
                 element: null, // We'll provide it in the React component
             }),
@@ -256,6 +283,16 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
 
     // Handle Command Palette Trigger (Global fallback for non-editor areas)
     useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (exportDropdownRef.current && !exportDropdownRef.current.contains(event.target)) {
+                setIsExportOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    useEffect(() => {
         const handleGlobalKeyDown = (e) => {
             if ((e.metaKey || e.ctrlKey) && (e.key === '/' || e.code === 'Slash')) {
                 // Trigger if focus is on title
@@ -297,8 +334,10 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
         { title: 'Highlight', icon: <HighlightIcon size={18} />, action: () => editor.chain().focus().toggleHighlight().run() },
         { title: 'Insert Date', icon: <Calendar03Icon size={18} />, action: () => editor.chain().focus().insertContent(new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })).run() },
         { title: 'Handwritten Note', icon: <HandIcon size={18} />, action: () => editor.chain().focus().toggleBlockquote().run() },
+        { title: 'Toggle List', icon: <ArrowRight01Icon size={18} />, action: () => editor.chain().focus().setDetails().run() },
         { title: 'Image', icon: <Image01Icon size={18} />, action: () => addImage() },
         { title: 'Link Card', icon: <Link01Icon size={18} />, action: () => addLinkCard() },
+        { title: 'Video Lecture (Local)', icon: <Video size={18} />, action: () => videoInputRef.current?.click() },
     ];
 
     const filteredCommands = commandItems.filter(item =>
@@ -320,6 +359,16 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
                 setShowCoverModal(false);
             };
             reader.readAsDataURL(file);
+        }
+    };
+
+    const handleVideoSelect = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            // Revoke old URL if exists to save memory
+            if (localVideo) URL.revokeObjectURL(localVideo.url);
+            const url = URL.createObjectURL(file);
+            setLocalVideo({ url, name: file.name });
         }
     };
 
@@ -374,6 +423,207 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
                 element.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         }
+    };
+
+    const exportToMarkdown = () => {
+        const turndownService = new TurndownService({
+            headingStyle: 'atx',
+            codeBlockStyle: 'fenced'
+        });
+        turndownService.use(gfm);
+
+        const markdown = turndownService.turndown(editor.getHTML());
+        const blob = new Blob([markdown], { type: 'text/markdown' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${title || 'Untitled'}.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+        setIsExportOpen(false);
+    };
+
+    const copyAsMarkdown = () => {
+        const turndownService = new TurndownService({
+            headingStyle: 'atx',
+            codeBlockStyle: 'fenced'
+        });
+        turndownService.use(gfm);
+        const markdown = turndownService.turndown(editor.getHTML());
+
+        navigator.clipboard.writeText(markdown).then(() => {
+            alert('Markdown copied to clipboard!');
+        });
+        setIsExportOpen(false);
+    };
+
+    const exportToPlainText = () => {
+        const text = editor.getText();
+        const blob = new Blob([text], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${title || 'Untitled'}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        setIsExportOpen(false);
+    };
+
+    const exportToImage = async () => {
+        const element = document.querySelector('.editor-content-wrapper');
+        if (!element) return;
+
+        setIsExporting(true);
+        setIsExportOpen(false);
+
+        try {
+            const canvas = await html2canvas(element, {
+                useCORS: true,
+                scale: 2,
+                backgroundColor: '#121212',
+                logging: false,
+                imageTimeout: 30000,
+                height: element.scrollHeight,
+                windowHeight: element.scrollHeight,
+                onclone: (clonedDoc) => {
+                    const clonedWrapper = clonedDoc.querySelector('.editor-content-wrapper');
+                    if (clonedWrapper) {
+                        clonedWrapper.style.height = 'auto';
+                        clonedWrapper.style.overflow = 'visible';
+                        clonedWrapper.style.padding = '40px';
+                        clonedDoc.querySelectorAll('.image-controls, .resize-handle, .add-cover-btn, .remove-cover-btn-inline, .add-cover-init-btn, .drawing-main-toolbar, .drawing-style-panel, .nav-kbd').forEach(el => el.style.display = 'none');
+                    }
+                }
+            });
+
+            const imgData = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = imgData;
+            a.download = `${title || 'Untitled'}.png`;
+            a.click();
+        } catch (error) {
+            console.error('Export failed:', error);
+            alert('Failed to generate image. Try again or check your content size.');
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
+    const exportToPDF = async () => {
+        const element = document.querySelector('.editor-content-wrapper');
+        if (!element) return;
+
+        setIsExporting(true);
+        setIsExportOpen(false);
+
+        try {
+            const canvas = await html2canvas(element, {
+                useCORS: true,
+                scale: 1.5,
+                backgroundColor: '#0c0c0c',
+                logging: false,
+                imageTimeout: 30000,
+                height: element.scrollHeight,
+                windowHeight: element.scrollHeight,
+                y: 0, // Reset scan position
+                scrollX: 0,
+                scrollY: 0,
+                onclone: (clonedDoc) => {
+                    const clonedWrapper = clonedDoc.querySelector('.editor-content-wrapper');
+                    if (clonedWrapper) {
+                        clonedWrapper.style.height = 'auto';
+                        clonedWrapper.style.overflow = 'visible';
+                        clonedWrapper.style.padding = '60px 40px';
+                        clonedWrapper.style.background = '#0c0c0c';
+                        clonedWrapper.style.color = 'rgba(255, 255, 255, 0.9)';
+
+                        const titleEl = clonedWrapper.querySelector('.editor-title');
+                        if (titleEl) {
+                            titleEl.style.color = '#ffffff';
+                            titleEl.style.marginTop = '20px';
+                        }
+
+                        const pm = clonedWrapper.querySelector('.ProseMirror');
+                        if (pm) pm.style.color = 'rgba(255, 255, 255, 0.85)';
+
+                        // Hide interactive elements
+                        clonedDoc.querySelectorAll('.image-controls, .resize-handle, .add-cover-btn, .remove-cover-btn-inline, .add-cover-init-btn, .drawing-main-toolbar, .drawing-style-panel').forEach(el => el.style.display = 'none');
+                    }
+                }
+            });
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.7);
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const imgHeightInPdf = (canvas.height * pdfWidth) / canvas.width;
+
+            let heightLeft = imgHeightInPdf;
+            let position = 0;
+
+            // Page 1
+            pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, imgHeightInPdf, undefined, 'FAST');
+            heightLeft -= pdfHeight;
+
+            // Subsequent pages
+            while (heightLeft > 0) {
+                position = heightLeft - imgHeightInPdf;
+                if (heightLeft > 2) {
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, imgHeightInPdf, undefined, 'FAST');
+                }
+                heightLeft -= pdfHeight;
+            }
+
+            pdf.save(`${title || 'Untitled'}.pdf`);
+        } catch (error) {
+            console.error('PDF Export failed:', error);
+            alert('Failed to generate PDF. If your note is very long, it may take some time.');
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
+    const exportToHTML = () => {
+        const htmlContent = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <title>${title || 'Untitled'}</title>
+                <style>
+                    body { 
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                        line-height: 1.6; 
+                        max-width: 800px; 
+                        margin: 40px auto; 
+                        padding: 0 20px;
+                        color: #333;
+                    }
+                    h1 { border-bottom: 1px solid #eee; padding-bottom: 10px; }
+                    pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow-x: auto; }
+                    table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+                    th, td { border: 1px solid #dfe2e5; padding: 8px 12px; text-align: left; }
+                    th { background-color: #f6f8fa; }
+                    img { max-width: 100%; height: auto; border-radius: 4px; }
+                    blockquote { border-left: 4px solid #dfe2e5; color: #6a737d; margin: 0; padding-left: 16px; }
+                    .task-list-item { list-style-type: none; display: flex; align-items: flex-start; gap: 8px; }
+                </style>
+            </head>
+            <body>
+                <h1>${title || 'Untitled'}</h1>
+                ${editor.getHTML()}
+            </body>
+            </html>
+        `;
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${title || 'Untitled'}.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+        setIsExportOpen(false);
     };
 
     return (
@@ -462,8 +712,75 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
                     <button className="nav-action-btn" onClick={() => setShowCommandPalette(true)} title="Command Palette">
                         <ZapIcon size={20} />
                     </button>
+                    <div className="export-wrapper" ref={exportDropdownRef}>
+                        <button
+                            className={`nav-action-btn ${isExportOpen ? 'active' : ''}`}
+                            onClick={() => setIsExportOpen(!isExportOpen)}
+                            title="Export Note"
+                        >
+                            <Download01Icon size={20} />
+                        </button>
+                        {isExportOpen && (
+                            <div className="export-dropdown">
+                                <div className="export-dropdown-header">Export As</div>
+                                <button className="export-option" onClick={exportToPDF}>
+                                    <File02Icon size={18} />
+                                    <div className="export-option-info">
+                                        <span>PDF Document</span>
+                                        <small>Perfect for printing & sharing</small>
+                                    </div>
+                                </button>
+                                <button className="export-option" onClick={exportToMarkdown}>
+                                    <File02Icon size={18} />
+                                    <div className="export-option-info">
+                                        <span>Markdown (.md)</span>
+                                        <small>Perfect for GitHub & dev notes</small>
+                                    </div>
+                                </button>
+                                <button className="export-option" onClick={copyAsMarkdown}>
+                                    <Copy01Icon size={18} />
+                                    <div className="export-option-info">
+                                        <span>Copy as MD</span>
+                                        <small>Paste directly into MD editors</small>
+                                    </div>
+                                </button>
+                                <button className="export-option" onClick={exportToHTML}>
+                                    <CdIcon size={18} />
+                                    <div className="export-option-info">
+                                        <span>HTML Web Page</span>
+                                        <small>Self-contained web file</small>
+                                    </div>
+                                </button>
+                                <button className="export-option" onClick={exportToPlainText}>
+                                    <Note01Icon size={18} />
+                                    <div className="export-option-info">
+                                        <span>Plain Text (.txt)</span>
+                                        <small>Standard text file</small>
+                                    </div>
+                                </button>
+                                <button className="export-option" onClick={exportToImage}>
+                                    <Image01Icon size={18} />
+                                    <div className="export-option-info">
+                                        <span>Image (.png)</span>
+                                        <small>High resolution screenshot</small>
+                                    </div>
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </nav>
+
+            {/* Export Loading State */}
+            {isExporting && (
+                <div className="export-loading-overlay">
+                    <div className="export-loader-content">
+                        <div className="spinner"></div>
+                        <span>Preparing your document...</span>
+                        <small>This might take a moment based on your content</small>
+                    </div>
+                </div>
+            )}
 
             {/* Floating Table of Contents */}
             {/* The TableOfContents and TableMenu are now rendered inside editor-wrapper */}
@@ -1001,6 +1318,29 @@ const Editor = ({ note, notebooks, onUpdate, onDeleteNote }) => {
                     />
                 )
             }
+
+            {/* Floating Local Video Player */}
+            {
+                localVideo && (
+                    <FloatingVideo
+                        src={localVideo.url}
+                        title={localVideo.name}
+                        onClose={() => {
+                            URL.revokeObjectURL(localVideo.url);
+                            setLocalVideo(null);
+                        }}
+                    />
+                )
+            }
+
+            {/* Hidden File Inputs */}
+            <input
+                ref={videoInputRef}
+                type="file"
+                accept="video/*,.mkv"
+                style={{ display: 'none' }}
+                onChange={handleVideoSelect}
+            />
         </div >
     );
 };
