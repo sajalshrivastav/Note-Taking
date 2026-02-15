@@ -43,6 +43,9 @@ public class NoteController {
                     note.setTag(noteDetails.getTag());
                     note.setNotebookId(noteDetails.getNotebookId());
                     note.setCoverImage(noteDetails.getCoverImage());
+                    note.setDrawing(noteDetails.getDrawing());
+                    note.setVideoLibrary(noteDetails.getVideoLibrary());
+                    note.setTrash(noteDetails.isTrash());
                     return ResponseEntity.ok(noteRepository.save(note));
                 })
                 .orElse(ResponseEntity.notFound().build());

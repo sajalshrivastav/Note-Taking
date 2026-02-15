@@ -25,11 +25,19 @@ public class Note {
     private boolean pinned = false;
 
     private String tag;
-
+    
     private String notebookId;
 
-    @Column(columnDefinition = "TEXT") // Store base64 compressed images
+    @Column(columnDefinition = "TEXT")
     private String coverImage;
+
+    @Column(columnDefinition = "TEXT")
+    private String drawing;
+
+    @Column(columnDefinition = "TEXT")
+    private String videoLibrary;
+
+    private boolean isTrash = false;
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

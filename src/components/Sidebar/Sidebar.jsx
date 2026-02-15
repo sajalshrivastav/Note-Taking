@@ -15,9 +15,12 @@ import {
   AiMagicIcon,
   PaintBrush01Icon
 } from 'hugeicons-react';
+import { PanelLeft, PanelRight } from 'lucide-react';
 import './Sidebar.css';
 
 const Sidebar = ({
+  isCollapsed,
+  onToggleCollapse,
   activeTab,
   onTabChange,
   notes,
@@ -33,7 +36,7 @@ const Sidebar = ({
 
   const mainNav = [
     { id: 'home', icon: Home01Icon, label: 'Dashboard' },
-    { id: 'focus', icon: AiMagicIcon, label: 'Focus' },
+    { id: 'notebooks', icon: Book02Icon, label: 'Notebooks' },
   ];
 
   const collections = [
@@ -46,12 +49,15 @@ const Sidebar = ({
   const recentNotes = notes.slice(0, 3);
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
       <div className="sidebar-header">
         <div className="logo-icon">
           <Layers01Icon size={14} variant="stroke" />
         </div>
-        <span className="logo-text">Onyx Notes</span>
+        {!isCollapsed && <span className="logo-text">Onyx Notes</span>}
+        <button className="sidebar-toggle-btn" onClick={onToggleCollapse}>
+          {isCollapsed ? <PanelRight size={16} /> : <PanelLeft size={16} />}
+        </button>
       </div>
 
       <div className="sidebar-scroll-content">
@@ -61,9 +67,10 @@ const Sidebar = ({
               key={item.id}
               className={`nav-item ${activeTab === item.id && !selectedNotebookId ? 'active' : ''}`}
               onClick={() => onTabChange(item.id)}
+              title={isCollapsed ? item.label : ''}
             >
               <item.icon size={18} />
-              <span>{item.label}</span>
+              {!isCollapsed && <span>{item.label}</span>}
             </button>
           ))}
         </div>
@@ -74,17 +81,26 @@ const Sidebar = ({
             <div className="accordion-header-row">
               <button
                 className="accordion-trigger"
-                onClick={() => setIsNotebooksOpen(!isNotebooksOpen)}
+                onClick={() => !isCollapsed && setIsNotebooksOpen(!isNotebooksOpen)}
+                title={isCollapsed ? 'Notebooks' : ''}
               >
-                <span>NOTEBOOKS</span>
-                {isNotebooksOpen ? <ArrowUp01Icon size={14} /> : <ArrowDown01Icon size={14} />}
+                {!isCollapsed ? (
+                  <>
+                    <span>NOTEBOOKS</span>
+                    {isNotebooksOpen ? <ArrowUp01Icon size={14} /> : <ArrowDown01Icon size={14} />}
+                  </>
+                ) : (
+                  <Book02Icon size={18} />
+                )}
               </button>
-              <button className="add-nb-btn" onClick={onCreateNotebook}>
-                <Add01Icon size={14} />
-              </button>
+              {!isCollapsed && (
+                <button className="add-nb-btn" onClick={onCreateNotebook}>
+                  <Add01Icon size={14} />
+                </button>
+              )}
             </div>
 
-            {isNotebooksOpen && (
+            {isNotebooksOpen && !isCollapsed && (
               <div className="accordion-content">
                 {notebooks.map((nb) => (
                   <div key={nb.id} className="sidebar-item-wrapper">
@@ -109,50 +125,53 @@ const Sidebar = ({
         </div>
 
         {/* Recent Accordion */}
-        <div className="sidebar-section">
-          <div className="sidebar-accordion">
-            <button
-              className="accordion-trigger"
-              onClick={() => setIsRecentOpen(!isRecentOpen)}
-            >
-              <span>RECENT</span>
-              {isRecentOpen ? <ArrowUp01Icon size={14} /> : <ArrowDown01Icon size={14} />}
-            </button>
+        {!isCollapsed && (
+          <div className="sidebar-section">
+            <div className="sidebar-accordion">
+              <button
+                className="accordion-trigger"
+                onClick={() => setIsRecentOpen(!isRecentOpen)}
+              >
+                <span>RECENT</span>
+                {isRecentOpen ? <ArrowUp01Icon size={14} /> : <ArrowDown01Icon size={14} />}
+              </button>
 
-            {isRecentOpen && (
-              <div className="accordion-content">
-                {recentNotes.length > 0 ? (
-                  recentNotes.map((note) => (
-                    <button
-                      key={note.id}
-                      className="sidebar-note-item"
-                      onClick={() => onNoteClick(note)}
-                    >
-                      <Note01Icon size={14} color="var(--text-muted)" />
-                      <span>{note.title || 'Untitled'}</span>
-                    </button>
-                  ))
-                ) : (
-                  <p style={{ padding: '8px 12px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                    No recent notes
-                  </p>
-                )}
-              </div>
-            )}
+              {isRecentOpen && (
+                <div className="accordion-content">
+                  {recentNotes.length > 0 ? (
+                    recentNotes.map((note) => (
+                      <button
+                        key={note.id}
+                        className="sidebar-note-item"
+                        onClick={() => onNoteClick(note)}
+                      >
+                        <Note01Icon size={14} color="var(--text-muted)" />
+                        <span>{note.title || 'Untitled'}</span>
+                      </button>
+                    ))
+                  ) : (
+                    <p style={{ padding: '8px 12px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      No recent notes
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="sidebar-section">
-          <p className="sidebar-section-title">Workspace</p>
+          {!isCollapsed && <p className="sidebar-section-title">Workspace</p>}
           <div className="collections-list">
             {collections.map((item) => (
               <button
                 key={item.id}
                 className={`nav-item ${activeTab === item.id ? 'active' : ''}`}
                 onClick={() => onTabChange(item.id)}
+                title={isCollapsed ? item.label : ''}
               >
                 <item.icon size={18} />
-                <span>{item.label}</span>
+                {!isCollapsed && <span>{item.label}</span>}
               </button>
             ))}
           </div>
@@ -163,10 +182,15 @@ const Sidebar = ({
         <button
           className="user-profile"
           onClick={() => onTabChange('settings')}
+          title={isCollapsed ? 'Sajal Shrivastav' : ''}
         >
           <div className="avatar">SS</div>
-          <span className="user-name">Sajal Shrivastav</span>
-          <Settings02Icon size={16} style={{ marginLeft: 'auto', color: 'var(--text-muted)' }} />
+          {!isCollapsed && (
+            <>
+              <span className="user-name">Sajal Shrivastav</span>
+              <Settings02Icon size={16} style={{ marginLeft: 'auto', color: 'var(--text-muted)' }} />
+            </>
+          )}
         </button>
       </div>
     </aside >

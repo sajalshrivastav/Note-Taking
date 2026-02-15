@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar/Sidebar';
 import Dashboard from './components/Dashboard/Dashboard';
 import Editor from './components/Editor/Editor';
-import Focus from './components/Focus/Focus';
+import Notebooks from './components/Notebooks/Notebooks';
 import Tags from './components/Tags/Tags';
 import Trash from './components/Trash/Trash';
 import Settings from './components/Settings/Settings';
@@ -15,6 +15,7 @@ const App = () => {
   const [activeTab, setActiveTab] = useState('home');
   const [currentNote, setCurrentNote] = useState(null);
   const [selectedNotebookId, setSelectedNotebookId] = useState(null);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [modalConfig, setModalConfig] = useState({ isOpen: false });
 
   const [notebooks, setNotebooks] = useState(() => {
@@ -141,6 +142,10 @@ const App = () => {
     });
   };
 
+  const handleUpdateNotebook = (id, updates) => {
+    setNotebooks(notebooks.map(nb => nb.id === id ? { ...nb, ...updates } : nb));
+  };
+
   const handleCreateNotebook = () => {
     let notebookTitle = '';
     setModalConfig({
@@ -250,8 +255,10 @@ const App = () => {
   const currentNotebook = notebooks.find(nb => nb.id === selectedNotebookId);
 
   return (
-    <div className="app-layout">
+    <div className={`app-layout ${isSidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <Sidebar
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
         activeTab={activeTab === 'editor' ? 'home' : activeTab}
         notes={notes}
         notebooks={notebooks}
@@ -289,13 +296,15 @@ const App = () => {
           />
         )}
 
-        {activeTab === 'focus' && (
-          <Focus
-            notes={notes.filter(n => !n.trashed)}
+        {activeTab === 'notebooks' && (
+          <Notebooks
+            notes={notes}
             notebooks={notebooks}
-            tasks={tasks}
-            setTasks={setTasks}
+            onCreateNotebook={handleCreateNotebook}
+            onDeleteNotebook={handleDeleteNotebook}
+            onUpdateNotebook={handleUpdateNotebook}
             onNoteClick={handleNoteClick}
+            onUpdateNote={handleUpdateNote}
           />
         )}
 
